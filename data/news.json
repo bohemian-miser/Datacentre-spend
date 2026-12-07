@@ -1,0 +1,77 @@
+{
+  "_about": "Notable data-centre investment news, newest first. Keep ~20 most recent items; older ones can be dropped. Amounts are as announced (nominal US$ bn) and are often multi-year plans or filings, not money spent.",
+  "items": [
+    {
+      "date": "2026-12-07",
+      "headline": "SoftBank sells Stargate-linked data-centre designer SkyVault AI over ties to blacklisted Megaspeed",
+      "amount_bn": null,
+      "url": "https://www.billionaires.africa/2026/12/07/japanese-billionaire-masayoshi-sons-softbank-sells-data-center-firm-linked-to-blacklisted-megaspeed/"
+    },
+    {
+      "date": "2026-12-06",
+      "headline": "Over $200bn of infrastructure deals in 30 days, led by data centres",
+      "amount_bn": null,
+      "url": "https://inforcapital.com/blog/2026-12-06-infrastructure-capital-surge-200-billion-30-days/"
+    },
+    {
+      "date": "2026-11-19",
+      "headline": "Abilene (Stargate) campus files $160m expansion; construction due Jan 2027",
+      "amount_bn": 0.16,
+      "url": "https://www.yahoo.com/news/articles/abilene-data-center-campus-eyes-201048122.html"
+    },
+    {
+      "date": "2026-11-12",
+      "headline": "Oracle's $43.1bn Saline Township, Michigan data centre keeps 12-year tax break",
+      "amount_bn": 43.1,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-11-09",
+      "headline": "Google plans $17bn Wyoming campus and acquires Crusoe's Laramie County site",
+      "amount_bn": 17,
+      "url": "https://datacenterview.substack.com/p/data-center-view-november-9-2026"
+    },
+    {
+      "date": "2026-11-04",
+      "headline": "Lambda and Cloverleaf announce $33.1bn Red Clay campus in Lowndes County, Alabama",
+      "amount_bn": 33.1,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-11-04",
+      "headline": "Google commits $15bn to Malaysia data centres over 2027–28",
+      "amount_bn": 15,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-11-01",
+      "headline": "SpaceX advances proposed $50bn AI data-centre campus in Cochise County, Arizona",
+      "amount_bn": 50,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-11-01",
+      "headline": "AirTrunk plans ~$20bn and ~900 MW of new capacity in Japan",
+      "amount_bn": 20,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-11-01",
+      "headline": "AWS starts construction on $7bn 'Project Rise' in Indiana, part of a $33bn state plan",
+      "amount_bn": 7,
+      "url": "https://infotechlead.com/data-center/top-ai-data-center-investments-announced-in-november-2026-spacex-lambda-google-and-airtrunk-drive-expansion-100076"
+    },
+    {
+      "date": "2026-10-29",
+      "headline": "Q3 2026: Big Four capex ≈ $200bn+ in one quarter, roughly double a year earlier; 2026 guidance ≈ $730bn",
+      "amount_bn": null,
+      "url": "https://www.thedeepfeed.ai/posts/2026-10-29-hyperscaler-capex-hits-supply/"
+    },
+    {
+      "date": "2026-06-11",
+      "headline": "Oracle FY2026 capex reaches ~$55.7bn, guides ~$70bn+ for FY2027",
+      "amount_bn": 55.7,
+      "url": "https://thenextweb.com/news/oracle-q4-fy2026-capex-55-billion-ai-data-center-openai"
+    }
+  ]
+}
