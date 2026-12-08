@@ -235,7 +235,7 @@
   }
 
   // ---------- cumulative growth chart ----------
-  const gState = { range: '10', log: false, war: false };
+  const gState = { range: '10', log: false };
 
   function buildSeries() {
     const { cpi, dc, mega } = DATA;
@@ -264,7 +264,7 @@
       const pts = [{ x: 0, y: 0 }];
       years.forEach((y, i) => { c += total * w[i] / sum; pts.push({ x: i + 1, y: c, year: y }); });
       out.push({ id: p.id, dc: false, name: p.name, short: p.name.replace(/\s*\(.*\)$/, ''),
-        start: p.start_year, pts, est: !p.profile, war: p.category === 'Defence & war' && p.id === 'ww2',
+        start: p.start_year, pts, est: !p.profile,
         note: p.profile ? p.profile_note : 'No annual figures published: total spread evenly across ' + p.start_year + '–' + p.end_year + '.' });
     }
     return out;
@@ -273,7 +273,7 @@
   function renderGrowth() {
     const host = document.getElementById('growth-chart');
     const all = DATA.series || (DATA.series = buildSeries());
-    const series = all.filter((s) => gState.war || !s.war);
+    const series = all;
     const W = Math.max(320, host.clientWidth);
     const narrow = W < 640;
     const H = narrow ? 360 : 440;
@@ -371,7 +371,6 @@
   function wireGrowth() {
     document.querySelectorAll('input[name="g-range"]').forEach((r) => r.addEventListener('change', (e) => { gState.range = e.target.value; renderGrowth(); }));
     document.getElementById('g-log').addEventListener('change', (e) => { gState.log = e.target.checked; renderGrowth(); });
-    document.getElementById('g-war').addEventListener('change', (e) => { gState.war = e.target.checked; renderGrowth(); });
   }
 
   // ---------- capex stacked chart ----------
