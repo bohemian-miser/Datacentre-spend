@@ -35,6 +35,15 @@ for (const p of mega.projects) {
   checkYear(p.dollar_year, w);
   if (!['complete', 'ongoing', 'planned'].includes(p.status)) err(`${w}: bad status`);
   checkSources(p.sources, w);
+  if (p.trajectory) {
+    if (!Number.isInteger(p.start_year) || !Number.isInteger(p.end_year) || p.end_year < p.start_year) err(`${w}: trajectory needs integer start_year <= end_year`);
+    checkYear(p.start_year, w); checkYear(p.end_year, w);
+    if (p.profile) {
+      const ks = Object.keys(p.profile).map(Number);
+      if (ks.some((k) => k < p.start_year || k > p.end_year)) err(`${w}: profile years must fall within start_year-end_year`);
+      if (!Object.values(p.profile).some(isNum)) err(`${w}: profile needs at least one positive value`);
+    }
+  }
 }
 
 if (!/^\d{4}-\d{2}-\d{2}$/.test(dc.last_updated || '')) err('datacentres.last_updated must be YYYY-MM-DD');

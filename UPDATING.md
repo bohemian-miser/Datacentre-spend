@@ -15,6 +15,8 @@ Look for anything published since `last_updated` in `data/datacentres.json`:
 3. **News.** Add the most significant 3–10 data centre investment stories of the month to `data/news.json`, newest first. Give each a date, a one-line neutral headline, `amount_bn` (or `null`) and a URL. Trim the list to about the 20 most recent items.
 4. **CPI.** If BLS has published a new annual average CPI-U (usually mid-January for the prior year), replace the estimated value in `data/cpi.json` and remove that year from `estimated`. In January, add an estimate for the new year and move `base_year` forward.
 
+5. **Growth chart.** For projects with `trajectory: true`, `start_year`/`end_year` set the spending span and the optional `profile` gives the year-by-year split. If you find a reliable annual breakdown for a project that lacks one, add it as a `profile` and cite it in `profile_note`. Don't extend `end_year` for ongoing projects unless `cost_bn` is updated to match.
+
 ## 2. Edit the data
 
 - Change only `data/*.json` unless something is actually broken in the page.
