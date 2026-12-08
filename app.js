@@ -45,7 +45,7 @@
       return pts[pts.length - 1][1];
     };
     const base = cpi.base_year;
-    return { base, adjust: (bn, year) => bn * at(base) / at(year), estimated: cpi.estimated || [] };
+    return { base, at, adjust: (bn, year) => bn * at(base) / at(year), estimated: cpi.estimated || [] };
   }
 
   // ---------- build rows ----------
@@ -234,6 +234,145 @@
     return out;
   }
 
+  // ---------- cumulative growth chart ----------
+  const gState = { range: '10', log: false };
+
+  function buildSeries() {
+    const { cpi, dc, mega } = DATA;
+    const out = [];
+    // Data centres: cumulative Big Tech capex, each year adjusted separately.
+    const pts = [{ x: 0, y: 0 }];
+    let cum = 0, guidanceFrom = null;
+    dc.capex.forEach((c, i) => {
+      const t = dc.companies.reduce((s, k) => s + (c.values[k] || 0), 0);
+      cum += cpi.adjust(t, c.year);
+      if (c.kind === 'guidance' && guidanceFrom == null) guidanceFrom = i;
+      pts.push({ x: i + 1, y: cum, year: c.year });
+    });
+    out.push({ id: 'dc', dc: true, name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
+      start: dc.capex[0].year, pts, est: false, guidanceFrom,
+      note: 'Amazon, Alphabet, Microsoft and Meta. Final year is guidance.' });
+
+    for (const p of mega.projects) {
+      if (!p.trajectory) continue;
+      const total = cpi.adjust(p.cost_bn, p.dollar_year);
+      const years = [];
+      for (let y = p.start_year; y <= p.end_year; y++) years.push(y);
+      const w = years.map((y) => (p.profile ? (p.profile[y] || 0) : 1) / cpi.at(y));
+      const sum = w.reduce((a, b) => a + b, 0);
+      let c = 0;
+      const pts = [{ x: 0, y: 0 }];
+      years.forEach((y, i) => { c += total * w[i] / sum; pts.push({ x: i + 1, y: c, year: y }); });
+      out.push({ id: p.id, dc: false, name: p.name, short: p.name.replace(/\s*\(.*\)$/, ''),
+        start: p.start_year, pts, est: !p.profile,
+        note: p.profile ? p.profile_note : 'No annual figures published: total spread evenly across ' + p.start_year + '–' + p.end_year + '.' });
+    }
+    return out;
+  }
+
+  function renderGrowth() {
+    const host = document.getElementById('growth-chart');
+    const all = DATA.series || (DATA.series = buildSeries());
+    const series = all;
+    const W = Math.max(320, host.clientWidth);
+    const narrow = W < 640;
+    const H = narrow ? 360 : 440;
+    const left = 52, right = narrow ? 112 : 215, top = 16, bottom = 36;
+    const pw = W - left - right, ph = H - top - bottom;
+    const xMax = gState.range === '10' ? 10 : Math.max(...series.map((s) => s.pts.length - 1));
+    const vis = series.map((s) => ({ ...s, v: s.pts.filter((p) => p.x <= xMax) }));
+    const yMaxRaw = Math.max(...vis.flatMap((s) => s.v.map((p) => p.y)));
+    const logMin = 1;
+    const yTicks = gState.log ? [1, 10, 100, 1000, 10000].filter((t) => t <= yMaxRaw * 1.5) : niceTicks(yMaxRaw, 5);
+    const yMax = gState.log ? yMaxRaw * 1.3 : Math.max(yMaxRaw * 1.04, yTicks[yTicks.length - 1]);
+    const X = (x) => left + x / xMax * pw;
+    const Y = gState.log
+      ? (v) => top + ph * (1 - (Math.log10(Math.max(v, logMin)) - Math.log10(logMin)) / (Math.log10(yMax) - Math.log10(logMin)))
+      : (v) => top + ph * (1 - v / yMax);
+
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H });
+    const g = el('g', { class: 'grid' }), ax = el('g', { class: 'axis' });
+    for (const t of yTicks) {
+      g.append(el('line', { x1: left, x2: left + pw, y1: Y(t), y2: Y(t) }));
+      ax.append(el('text', { x: left - 6, y: Y(t) + 4, 'text-anchor': 'end' }, fmt(t)));
+    }
+    const xStep = xMax <= 12 ? 1 : xMax <= 25 ? 5 : 10;
+    for (let x = 0; x <= xMax; x += xStep) ax.append(el('text', { x: X(x), y: top + ph + 16, 'text-anchor': 'middle' }, String(x)));
+    ax.append(el('text', { x: left + pw / 2, y: H - 2, 'text-anchor': 'middle' }, 'Years since spending began'));
+    svg.append(g, ax);
+
+    const color = (s) => `var(${s.dc ? '--dc' : '--other'})`;
+    const groups = [];
+    // draw non-DC first so the DC line sits on top
+    for (const s of [...vis].sort((a, b) => (a.dc ? 1 : 0) - (b.dc ? 1 : 0))) {
+      const grp = el('g', { class: 'series' + (s.dc ? ' dc' : ''), 'data-id': s.id });
+      const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
+      if (s.dc && s.guidanceFrom != null && s.guidanceFrom + 1 < s.v.length + 1) {
+        const solid = s.v.slice(0, s.guidanceFrom + 1), dash = s.v.slice(s.guidanceFrom);
+        grp.append(el('path', { class: 'line dc', d: path(solid), stroke: color(s) }));
+        grp.append(el('path', { class: 'line dc est', d: path(dash), stroke: color(s) }));
+      } else {
+        grp.append(el('path', { class: 'line' + (s.est ? ' est' : '') + (s.dc ? ' dc' : ''), d: path(s.v), stroke: color(s) }));
+      }
+      const last = s.v[s.v.length - 1];
+      grp.append(el('circle', { class: 'dot', cx: X(last.x), cy: Y(last.y), r: s.dc ? 4.5 : 3.5, fill: color(s) }));
+      groups.push({ s, grp, last });
+      svg.append(grp);
+    }
+
+    // End labels, nudged apart vertically so they don't collide.
+    const labels = groups.map(({ s, grp, last }) => ({ s, grp, x: X(last.x) + 7, y: Y(last.y) + 4 }))
+      .sort((a, b) => a.y - b.y);
+    const gap = 13;
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < gap) labels[i].y = labels[i - 1].y + gap;
+    const over = labels.length ? labels[labels.length - 1].y - (top + ph + 4) : 0;
+    if (over > 0) {
+      labels[labels.length - 1].y -= over;
+      for (let i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < gap) labels[i].y = labels[i + 1].y - gap;
+    }
+    for (const l of labels) {
+      const txt = narrow ? truncate(l.s.short, 12) : truncate(l.s.short, 24);
+      const val = fmt(l.s.v[l.s.v.length - 1].y);
+      // Narrow screens: names only (values are in the tooltip), except the highlighted data-centre line.
+      const label = narrow ? (l.s.dc ? val : txt) : `${txt} ${val}`;
+      l.grp.append(el('text', { class: 'end-label' + (l.s.dc ? ' dc' : ''), x: l.x, y: l.y }, label));
+    }
+
+    // Crosshair + tooltip; the nearest line is highlighted.
+    const cross = el('line', { class: 'crosshair', y1: top, y2: top + ph, visibility: 'hidden' });
+    svg.append(cross);
+    const hit = el('rect', { x: left, y: top, width: pw, height: ph, fill: 'transparent' });
+    svg.append(hit);
+    const valueAt = (s, x) => (x < s.pts.length ? s.pts[x].y : s.pts[s.pts.length - 1].y);
+    const move = (e) => {
+      const r = svg.getBoundingClientRect();
+      const sx = (e.clientX - r.left) * (W / r.width), sy = (e.clientY - r.top) * (H / r.height);
+      const x = Math.max(0, Math.min(xMax, Math.round((sx - left) / pw * xMax)));
+      cross.setAttribute('x1', X(x)); cross.setAttribute('x2', X(x)); cross.setAttribute('visibility', 'visible');
+      let best = null, bd = Infinity;
+      for (const s of vis) { const d = Math.abs(Y(valueAt(s, x)) - sy); if (d < bd) { bd = d; best = s; } }
+      host.classList.add('hovering');
+      for (const { s, grp } of groups) grp.classList.toggle('hot', s === best);
+      const rows = vis.map((s) => ({ s, v: valueAt(s, x), done: x >= s.pts.length - 1 })).sort((a, b) => b.v - a.v);
+      const html = `<div class="tt-title">Year ${x} of spending</div><table>${rows.map((r) =>
+        `<tr${r.s === best ? ' style="font-weight:600"' : ''}><td><span class="tt-sw" style="background:${color(r.s)}"></span>${esc(r.s.short)}${r.s.pts[x] && r.s.pts[x].year ? ` <span class="tt-sub">(${r.s.pts[x].year})</span>` : ''}</td><td class="num">${fmt(r.v)}${r.done && x > 0 ? ' ✓' : ''}</td></tr>`).join('')}</table>
+        ${best ? `<div class="tt-sub" style="margin-top:.3rem">${esc(best.short)}: ${esc(best.note || '')}</div>` : ''}
+        <div class="tt-sub">✓ = finished; total shown. ${DATA.cpi.base} US$.</div>`;
+      showTip(e, html);
+    };
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', () => {
+      hideTip(); cross.setAttribute('visibility', 'hidden'); host.classList.remove('hovering');
+      for (const { grp } of groups) grp.classList.remove('hot');
+    });
+    host.replaceChildren(svg);
+  }
+
+  function wireGrowth() {
+    document.querySelectorAll('input[name="g-range"]').forEach((r) => r.addEventListener('change', (e) => { gState.range = e.target.value; renderGrowth(); }));
+    document.getElementById('g-log').addEventListener('change', (e) => { gState.log = e.target.checked; renderGrowth(); });
+  }
+
   // ---------- capex stacked chart ----------
   function renderCapex() {
     const host = document.getElementById('capex-chart');
@@ -365,9 +504,9 @@
     const [cpiRaw, mega, dc, news] = await Promise.all(['data/cpi.json', 'data/megaprojects.json', 'data/datacentres.json', 'data/news.json'].map(get));
     DATA = { cpi: makeCpi(cpiRaw), mega, dc, news };
     DATA.built = buildRows(DATA);
-    renderHeader(); renderFilters(); renderChart(); renderCapex(); renderNews(); renderSources();
-    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderChart(); renderCapex(); }, 120); });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { renderChart(); renderCapex(); });
+    renderHeader(); renderFilters(); wireGrowth(); renderChart(); renderGrowth(); renderCapex(); renderNews(); renderSources();
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderChart(); renderGrowth(); renderCapex(); }, 120); });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { renderChart(); renderGrowth(); renderCapex(); });
   }
   load().catch((e) => { document.getElementById('lede').textContent = 'Failed to load data: ' + e.message; console.error(e); });
 })();

@@ -104,3 +104,19 @@ td .src { display: block; }
 }
 .method li { margin-bottom: .5rem; }
 footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
+
+.chart .line { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.est { stroke-dasharray: 5 4; }
+.chart .line.dc { stroke-width: 3; }
+.chart .series { transition: opacity .12s; }
+.chart.hovering .series { opacity: .25; }
+.chart.hovering .series.hot { opacity: 1; }
+.chart .end-label { font-size: 11.5px; }
+.chart .end-label.dc { font-weight: 700; }
+.chart .crosshair { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .dot { stroke: var(--surface-1); stroke-width: 2; }
+.dash-key { border-bottom: 2px dashed var(--text-secondary); }
+.tooltip table { font-size: .8rem; margin-top: .25rem; }
+.tooltip td { border: 0; padding: .05rem .4rem .05rem 0; }
+.tooltip td.num { text-align: right; }
+.tooltip .tt-sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }

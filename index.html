@@ -31,6 +31,17 @@
       <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
     </section>
 
+    <section aria-labelledby="h-growth">
+      <h2 id="h-growth">How fast? Cumulative spend from day one</h2>
+      <p class="note">Every project starts at zero in its first year of spending. The y-axis is cumulative spend in today's dollars, each year's spending adjusted separately. Data centres start in 2023, the first full year after ChatGPT's launch; the final year is company guidance. <span class="dash-key">Dashed lines</span> have no published year-by-year figures, so their totals are spread evenly over the project's years.</p>
+      <div class="controls" role="group" aria-label="Growth chart options">
+        <label><input type="radio" name="g-range" value="10" checked> First 10 years</label>
+        <label><input type="radio" name="g-range" value="all"> Full lifetime</label>
+        <label><input type="checkbox" id="g-log"> Log scale</label>
+      </div>
+      <div id="growth-chart" class="chart" role="img" aria-label="Line chart of cumulative inflation-adjusted spend against years since each project began"></div>
+    </section>
+
     <section aria-labelledby="h-capex">
       <h2 id="h-capex">Big Tech capex by year</h2>
       <p class="note">Calendar-year capital expenditure of Amazon, Alphabet, Microsoft and Meta, nominal US$. Capex is the best public proxy for data centre spend. It also covers offices, networking and (for Amazon) warehouses, but servers, chips and data centre buildings now make up most of it.</p>

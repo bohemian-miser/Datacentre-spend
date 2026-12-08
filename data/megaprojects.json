@@ -1,5 +1,5 @@
 {
-  "_about": "Comparison mega projects. cost_bn is in US$ billions expressed in dollars of dollar_year. Where a reputable source already published a constant-dollar figure we use it (lower error than deflating multi-decade nominal spend from one midpoint year). status: 'complete' | 'ongoing' | 'planned'. confidence: 'high' | 'medium' | 'low'.",
+  "_about": "Comparison mega projects. cost_bn is in US$ billions expressed in dollars of dollar_year. Where a reputable source already published a constant-dollar figure we use it (lower error than deflating multi-decade nominal spend from one midpoint year). status: 'complete' | 'ongoing' | 'planned'. confidence: 'high' | 'medium' | 'low'. Trajectory fields (cumulative-growth chart): start_year/end_year give the spending span (end_year = latest year for ongoing projects); 'profile' maps year -> relative nominal spend that year (any units, only proportions matter); without a profile, spending is assumed even across the span and the line is drawn dashed. trajectory:true includes the project in that chart.",
   "projects": [
     {
       "id": "apollo",
@@ -12,8 +12,31 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "The Planetary Society: How much did the Apollo program cost?", "url": "https://www.planetary.org/space-policy/cost-of-apollo"}
-      ]
+        {
+          "title": "The Planetary Society: How much did the Apollo program cost?",
+          "url": "https://www.planetary.org/space-policy/cost-of-apollo"
+        }
+      ],
+      "start_year": 1960,
+      "end_year": 1973,
+      "trajectory": true,
+      "profile": {
+        "1960": 0.1,
+        "1961": 1.7,
+        "1962": 160,
+        "1963": 617,
+        "1964": 2272,
+        "1965": 2615,
+        "1966": 2967,
+        "1967": 2916,
+        "1968": 2556,
+        "1969": 2025,
+        "1970": 1686,
+        "1971": 914,
+        "1972": 602,
+        "1973": 77
+      },
+      "profile_note": "Annual Apollo appropriations (NASA budget, $m nominal) used as the spending profile"
     },
     {
       "id": "manhattan",
@@ -26,9 +49,25 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "Brookings: The Costs of the Manhattan Project", "url": "https://www.brookings.edu/the-costs-of-the-manhattan-project/"},
-        {"title": "Wikipedia: Manhattan Project (Cost)", "url": "https://en.wikipedia.org/wiki/Manhattan_Project#Cost"}
-      ]
+        {
+          "title": "Brookings: The Costs of the Manhattan Project",
+          "url": "https://www.brookings.edu/the-costs-of-the-manhattan-project/"
+        },
+        {
+          "title": "Wikipedia: Manhattan Project (Cost)",
+          "url": "https://en.wikipedia.org/wiki/Manhattan_Project#Cost"
+        }
+      ],
+      "start_year": 1942,
+      "end_year": 1945,
+      "trajectory": true,
+      "profile": {
+        "1942": 0.02,
+        "1943": 0.34,
+        "1944": 0.73,
+        "1945": 0.8
+      },
+      "profile_note": "Approximate annual split of the $1.89bn"
     },
     {
       "id": "interstate",
@@ -41,9 +80,18 @@
       "status": "complete",
       "confidence": "low",
       "sources": [
-        {"title": "FHWA: Interstate FAQ – what did it cost?", "url": "https://www.fhwa.dot.gov/interstate/faq.cfm"},
-        {"title": "Wikipedia: Interstate Highway System", "url": "https://en.wikipedia.org/wiki/Interstate_Highway_System"}
-      ]
+        {
+          "title": "FHWA: Interstate FAQ – what did it cost?",
+          "url": "https://www.fhwa.dot.gov/interstate/faq.cfm"
+        },
+        {
+          "title": "Wikipedia: Interstate Highway System",
+          "url": "https://en.wikipedia.org/wiki/Interstate_Highway_System"
+        }
+      ],
+      "start_year": 1956,
+      "end_year": 1992,
+      "trajectory": true
     },
     {
       "id": "marshall",
@@ -56,9 +104,25 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "George C. Marshall Foundation: History of the Marshall Plan", "url": "https://www.marshallfoundation.org/the-marshall-plan/history-marshall-plan/"},
-        {"title": "Wikipedia: Marshall Plan", "url": "https://en.wikipedia.org/wiki/Marshall_Plan"}
-      ]
+        {
+          "title": "George C. Marshall Foundation: History of the Marshall Plan",
+          "url": "https://www.marshallfoundation.org/the-marshall-plan/history-marshall-plan/"
+        },
+        {
+          "title": "Wikipedia: Marshall Plan",
+          "url": "https://en.wikipedia.org/wiki/Marshall_Plan"
+        }
+      ],
+      "start_year": 1948,
+      "end_year": 1951,
+      "trajectory": true,
+      "profile": {
+        "1948": 5.95,
+        "1949": 3.5,
+        "1950": 2.6,
+        "1951": 1.3
+      },
+      "profile_note": "Approximate ECA aid by programme year"
     },
     {
       "id": "iss",
@@ -71,8 +135,14 @@
       "status": "ongoing",
       "confidence": "medium",
       "sources": [
-        {"title": "Wikipedia: International Space Station (Cost)", "url": "https://en.wikipedia.org/wiki/International_Space_Station#Cost"}
-      ]
+        {
+          "title": "Wikipedia: International Space Station (Cost)",
+          "url": "https://en.wikipedia.org/wiki/International_Space_Station#Cost"
+        }
+      ],
+      "start_year": 1994,
+      "end_year": 2026,
+      "trajectory": true
     },
     {
       "id": "shuttle",
@@ -85,9 +155,18 @@
       "status": "complete",
       "confidence": "medium",
       "sources": [
-        {"title": "Wikipedia: Space Shuttle program (Budget)", "url": "https://en.wikipedia.org/wiki/Space_Shuttle_program#Budget"},
-        {"title": "Nature: Shuttle programme lifetime cost (Pielke & Byerly, 2011)", "url": "https://www.nature.com/articles/472038d"}
-      ]
+        {
+          "title": "Wikipedia: Space Shuttle program (Budget)",
+          "url": "https://en.wikipedia.org/wiki/Space_Shuttle_program#Budget"
+        },
+        {
+          "title": "Nature: Shuttle programme lifetime cost (Pielke & Byerly, 2011)",
+          "url": "https://www.nature.com/articles/472038d"
+        }
+      ],
+      "start_year": 1972,
+      "end_year": 2011,
+      "trajectory": true
     },
     {
       "id": "panama",
@@ -100,7 +179,10 @@
       "status": "complete",
       "confidence": "medium",
       "sources": [
-        {"title": "Wikipedia: Panama Canal (US construction)", "url": "https://en.wikipedia.org/wiki/History_of_the_Panama_Canal#United_States_construction_of_the_Panama_canal,_1904%E2%80%931914"}
+        {
+          "title": "Wikipedia: Panama Canal (US construction)",
+          "url": "https://en.wikipedia.org/wiki/History_of_the_Panama_Canal#United_States_construction_of_the_Panama_canal,_1904%E2%80%931914"
+        }
       ]
     },
     {
@@ -114,8 +196,14 @@
       "status": "complete",
       "confidence": "medium",
       "sources": [
-        {"title": "Wikipedia: Three Gorges Dam", "url": "https://en.wikipedia.org/wiki/Three_Gorges_Dam"}
-      ]
+        {
+          "title": "Wikipedia: Three Gorges Dam",
+          "url": "https://en.wikipedia.org/wiki/Three_Gorges_Dam"
+        }
+      ],
+      "start_year": 1994,
+      "end_year": 2012,
+      "trajectory": true
     },
     {
       "id": "channel-tunnel",
@@ -128,7 +216,10 @@
       "status": "complete",
       "confidence": "low",
       "sources": [
-        {"title": "Wikipedia: Channel Tunnel", "url": "https://en.wikipedia.org/wiki/Channel_Tunnel"}
+        {
+          "title": "Wikipedia: Channel Tunnel",
+          "url": "https://en.wikipedia.org/wiki/Channel_Tunnel"
+        }
       ]
     },
     {
@@ -142,7 +233,10 @@
       "status": "complete",
       "confidence": "medium",
       "sources": [
-        {"title": "Wikipedia: Big Dig", "url": "https://en.wikipedia.org/wiki/Big_Dig"}
+        {
+          "title": "Wikipedia: Big Dig",
+          "url": "https://en.wikipedia.org/wiki/Big_Dig"
+        }
       ]
     },
     {
@@ -156,7 +250,10 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "US Bureau of Reclamation: Hoover Dam FAQ", "url": "https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html"}
+        {
+          "title": "US Bureau of Reclamation: Hoover Dam FAQ",
+          "url": "https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html"
+        }
       ]
     },
     {
@@ -170,7 +267,10 @@
       "status": "complete",
       "confidence": "medium",
       "sources": [
-        {"title": "CERN: LHC – the guide (FAQ)", "url": "https://home.cern/resources/faqs/facts-and-figures-about-lhc"}
+        {
+          "title": "CERN: LHC – the guide (FAQ)",
+          "url": "https://home.cern/resources/faqs/facts-and-figures-about-lhc"
+        }
       ]
     },
     {
@@ -184,7 +284,10 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "Wikipedia: James Webb Space Telescope (Cost)", "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope#Cost_and_schedule_issues"}
+        {
+          "title": "Wikipedia: James Webb Space Telescope (Cost)",
+          "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope#Cost_and_schedule_issues"
+        }
       ]
     },
     {
@@ -198,7 +301,10 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "NHGRI: Human Genome Project fact sheet", "url": "https://www.genome.gov/about-genomics/educational-resources/fact-sheets/human-genome-project"}
+        {
+          "title": "NHGRI: Human Genome Project fact sheet",
+          "url": "https://www.genome.gov/about-genomics/educational-resources/fact-sheets/human-genome-project"
+        }
       ]
     },
     {
@@ -212,8 +318,22 @@
       "status": "complete",
       "confidence": "high",
       "sources": [
-        {"title": "Congressional Research Service RS22926: Costs of Major U.S. Wars", "url": "https://sgp.fas.org/crs/natsec/RS22926.pdf"}
-      ]
+        {
+          "title": "Congressional Research Service RS22926: Costs of Major U.S. Wars",
+          "url": "https://sgp.fas.org/crs/natsec/RS22926.pdf"
+        }
+      ],
+      "start_year": 1941,
+      "end_year": 1945,
+      "trajectory": true,
+      "profile": {
+        "1941": 6.4,
+        "1942": 25.7,
+        "1943": 66.7,
+        "1944": 79.1,
+        "1945": 83.0
+      },
+      "profile_note": "US national defence outlays by fiscal year (OMB Historical Tables), $bn nominal"
     },
     {
       "id": "f35",
@@ -226,8 +346,14 @@
       "status": "ongoing",
       "confidence": "low",
       "sources": [
-        {"title": "GAO: F-35 Aircraft (topic page)", "url": "https://www.gao.gov/f-35-aircraft"}
-      ]
+        {
+          "title": "GAO: F-35 Aircraft (topic page)",
+          "url": "https://www.gao.gov/f-35-aircraft"
+        }
+      ],
+      "start_year": 2001,
+      "end_year": 2026,
+      "trajectory": true
     },
     {
       "id": "bri",
@@ -240,8 +366,14 @@
       "status": "ongoing",
       "confidence": "low",
       "sources": [
-        {"title": "Wikipedia: Belt and Road Initiative", "url": "https://en.wikipedia.org/wiki/Belt_and_Road_Initiative"}
-      ]
+        {
+          "title": "Wikipedia: Belt and Road Initiative",
+          "url": "https://en.wikipedia.org/wiki/Belt_and_Road_Initiative"
+        }
+      ],
+      "start_year": 2013,
+      "end_year": 2023,
+      "trajectory": true
     },
     {
       "id": "chips",
@@ -254,7 +386,10 @@
       "status": "ongoing",
       "confidence": "high",
       "sources": [
-        {"title": "Wikipedia: CHIPS and Science Act", "url": "https://en.wikipedia.org/wiki/CHIPS_and_Science_Act"}
+        {
+          "title": "Wikipedia: CHIPS and Science Act",
+          "url": "https://en.wikipedia.org/wiki/CHIPS_and_Science_Act"
+        }
       ]
     },
     {
@@ -268,7 +403,10 @@
       "status": "planned",
       "confidence": "low",
       "sources": [
-        {"title": "Wikipedia: Neom", "url": "https://en.wikipedia.org/wiki/Neom"}
+        {
+          "title": "Wikipedia: Neom",
+          "url": "https://en.wikipedia.org/wiki/Neom"
+        }
       ]
     }
   ]
