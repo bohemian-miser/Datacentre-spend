@@ -1,0 +1,275 @@
+{
+  "_about": "Comparison mega projects. cost_bn is in US$ billions expressed in dollars of dollar_year. Where a reputable source already published a constant-dollar figure we use it (lower error than deflating multi-decade nominal spend from one midpoint year). status: 'complete' | 'ongoing' | 'planned'. confidence: 'high' | 'medium' | 'low'.",
+  "projects": [
+    {
+      "id": "apollo",
+      "name": "Apollo programme",
+      "category": "Space & science",
+      "years": "1960–1973",
+      "cost_bn": 257,
+      "dollar_year": 2020,
+      "nominal_note": "$25.8bn nominal",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "The Planetary Society: How much did the Apollo program cost?", "url": "https://www.planetary.org/space-policy/cost-of-apollo"}
+      ]
+    },
+    {
+      "id": "manhattan",
+      "name": "Manhattan Project",
+      "category": "Defence & war",
+      "years": "1942–1946",
+      "cost_bn": 1.89,
+      "dollar_year": 1944,
+      "nominal_note": "$1.89bn nominal through 1945, deflated from 1944",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "Brookings: The Costs of the Manhattan Project", "url": "https://www.brookings.edu/the-costs-of-the-manhattan-project/"},
+        {"title": "Wikipedia: Manhattan Project (Cost)", "url": "https://en.wikipedia.org/wiki/Manhattan_Project#Cost"}
+      ]
+    },
+    {
+      "id": "interstate",
+      "name": "US Interstate Highway System",
+      "category": "Infrastructure",
+      "years": "1956–1992",
+      "cost_bn": 128.9,
+      "dollar_year": 1975,
+      "nominal_note": "$128.9bn mixed nominal (1991 final estimate), deflated from a 1975 midpoint; published inflation-adjusted estimates range ~$500bn–$1tn",
+      "status": "complete",
+      "confidence": "low",
+      "sources": [
+        {"title": "FHWA: Interstate FAQ – what did it cost?", "url": "https://www.fhwa.dot.gov/interstate/faq.cfm"},
+        {"title": "Wikipedia: Interstate Highway System", "url": "https://en.wikipedia.org/wiki/Interstate_Highway_System"}
+      ]
+    },
+    {
+      "id": "marshall",
+      "name": "Marshall Plan",
+      "category": "Aid & policy",
+      "years": "1948–1952",
+      "cost_bn": 13.3,
+      "dollar_year": 1950,
+      "nominal_note": "$13.3bn nominal",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "George C. Marshall Foundation: History of the Marshall Plan", "url": "https://www.marshallfoundation.org/the-marshall-plan/history-marshall-plan/"},
+        {"title": "Wikipedia: Marshall Plan", "url": "https://en.wikipedia.org/wiki/Marshall_Plan"}
+      ]
+    },
+    {
+      "id": "iss",
+      "name": "International Space Station",
+      "category": "Space & science",
+      "years": "1998–present",
+      "cost_bn": 150,
+      "dollar_year": 2010,
+      "nominal_note": "~$150bn all partners incl. shuttle flights (widely cited estimate)",
+      "status": "ongoing",
+      "confidence": "medium",
+      "sources": [
+        {"title": "Wikipedia: International Space Station (Cost)", "url": "https://en.wikipedia.org/wiki/International_Space_Station#Cost"}
+      ]
+    },
+    {
+      "id": "shuttle",
+      "name": "Space Shuttle programme",
+      "category": "Space & science",
+      "years": "1972–2011",
+      "cost_bn": 209,
+      "dollar_year": 2010,
+      "nominal_note": "~$209bn in 2010 dollars (Pielke & Byerly)",
+      "status": "complete",
+      "confidence": "medium",
+      "sources": [
+        {"title": "Wikipedia: Space Shuttle program (Budget)", "url": "https://en.wikipedia.org/wiki/Space_Shuttle_program#Budget"},
+        {"title": "Nature: Shuttle programme lifetime cost (Pielke & Byerly, 2011)", "url": "https://www.nature.com/articles/472038d"}
+      ]
+    },
+    {
+      "id": "panama",
+      "name": "Panama Canal (US construction)",
+      "category": "Infrastructure",
+      "years": "1904–1914",
+      "cost_bn": 0.375,
+      "dollar_year": 1910,
+      "nominal_note": "$375m nominal",
+      "status": "complete",
+      "confidence": "medium",
+      "sources": [
+        {"title": "Wikipedia: Panama Canal (US construction)", "url": "https://en.wikipedia.org/wiki/History_of_the_Panama_Canal#United_States_construction_of_the_Panama_canal,_1904%E2%80%931914"}
+      ]
+    },
+    {
+      "id": "three-gorges",
+      "name": "Three Gorges Dam",
+      "category": "Infrastructure",
+      "years": "1994–2012",
+      "cost_bn": 31.8,
+      "dollar_year": 2009,
+      "nominal_note": "¥203bn ≈ $31.8bn",
+      "status": "complete",
+      "confidence": "medium",
+      "sources": [
+        {"title": "Wikipedia: Three Gorges Dam", "url": "https://en.wikipedia.org/wiki/Three_Gorges_Dam"}
+      ]
+    },
+    {
+      "id": "channel-tunnel",
+      "name": "Channel Tunnel",
+      "category": "Infrastructure",
+      "years": "1988–1994",
+      "cost_bn": 13.8,
+      "dollar_year": 1994,
+      "nominal_note": "~£9bn final cost, converted at ~1.53 $/£",
+      "status": "complete",
+      "confidence": "low",
+      "sources": [
+        {"title": "Wikipedia: Channel Tunnel", "url": "https://en.wikipedia.org/wiki/Channel_Tunnel"}
+      ]
+    },
+    {
+      "id": "big-dig",
+      "name": "Boston Big Dig",
+      "category": "Infrastructure",
+      "years": "1991–2007",
+      "cost_bn": 14.6,
+      "dollar_year": 2000,
+      "nominal_note": "$14.6bn nominal (excl. ~$7bn financing)",
+      "status": "complete",
+      "confidence": "medium",
+      "sources": [
+        {"title": "Wikipedia: Big Dig", "url": "https://en.wikipedia.org/wiki/Big_Dig"}
+      ]
+    },
+    {
+      "id": "hoover",
+      "name": "Hoover Dam",
+      "category": "Infrastructure",
+      "years": "1931–1936",
+      "cost_bn": 0.049,
+      "dollar_year": 1933,
+      "nominal_note": "$49m nominal",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "US Bureau of Reclamation: Hoover Dam FAQ", "url": "https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html"}
+      ]
+    },
+    {
+      "id": "lhc",
+      "name": "Large Hadron Collider",
+      "category": "Space & science",
+      "years": "1998–2008",
+      "cost_bn": 4.75,
+      "dollar_year": 2008,
+      "nominal_note": "~CHF 4.6bn construction",
+      "status": "complete",
+      "confidence": "medium",
+      "sources": [
+        {"title": "CERN: LHC – the guide (FAQ)", "url": "https://home.cern/resources/faqs/facts-and-figures-about-lhc"}
+      ]
+    },
+    {
+      "id": "jwst",
+      "name": "James Webb Space Telescope",
+      "category": "Space & science",
+      "years": "1996–2021",
+      "cost_bn": 10,
+      "dollar_year": 2021,
+      "nominal_note": "~$10bn (NASA share, development + 5yrs ops)",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "Wikipedia: James Webb Space Telescope (Cost)", "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope#Cost_and_schedule_issues"}
+      ]
+    },
+    {
+      "id": "hgp",
+      "name": "Human Genome Project",
+      "category": "Space & science",
+      "years": "1990–2003",
+      "cost_bn": 2.7,
+      "dollar_year": 1991,
+      "nominal_note": "$2.7bn in FY1991 dollars",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "NHGRI: Human Genome Project fact sheet", "url": "https://www.genome.gov/about-genomics/educational-resources/fact-sheets/human-genome-project"}
+      ]
+    },
+    {
+      "id": "ww2",
+      "name": "US military spending in WWII",
+      "category": "Defence & war",
+      "years": "1941–1945",
+      "cost_bn": 4104,
+      "dollar_year": 2008,
+      "nominal_note": "$296bn nominal; $4.1tn in FY2008 dollars (CRS)",
+      "status": "complete",
+      "confidence": "high",
+      "sources": [
+        {"title": "Congressional Research Service RS22926: Costs of Major U.S. Wars", "url": "https://sgp.fas.org/crs/natsec/RS22926.pdf"}
+      ]
+    },
+    {
+      "id": "f35",
+      "name": "F-35 programme (acquisition only)",
+      "category": "Defence & war",
+      "years": "2001–present",
+      "cost_bn": 440,
+      "dollar_year": 2018,
+      "nominal_note": "~$440bn acquisition (then-year $); ~$1.7tn incl. lifetime sustainment",
+      "status": "ongoing",
+      "confidence": "low",
+      "sources": [
+        {"title": "GAO: F-35 Aircraft (topic page)", "url": "https://www.gao.gov/f-35-aircraft"}
+      ]
+    },
+    {
+      "id": "bri",
+      "name": "Belt and Road Initiative (cumulative)",
+      "category": "Aid & policy",
+      "years": "2013–2023",
+      "cost_bn": 1050,
+      "dollar_year": 2018,
+      "nominal_note": "~$1.05tn cumulative investment + construction contracts",
+      "status": "ongoing",
+      "confidence": "low",
+      "sources": [
+        {"title": "Wikipedia: Belt and Road Initiative", "url": "https://en.wikipedia.org/wiki/Belt_and_Road_Initiative"}
+      ]
+    },
+    {
+      "id": "chips",
+      "name": "US CHIPS and Science Act (semiconductor funding)",
+      "category": "Aid & policy",
+      "years": "2022–2026",
+      "cost_bn": 52.7,
+      "dollar_year": 2022,
+      "nominal_note": "$52.7bn appropriated",
+      "status": "ongoing",
+      "confidence": "high",
+      "sources": [
+        {"title": "Wikipedia: CHIPS and Science Act", "url": "https://en.wikipedia.org/wiki/CHIPS_and_Science_Act"}
+      ]
+    },
+    {
+      "id": "neom",
+      "name": "NEOM (Saudi Arabia, announced budget)",
+      "category": "Infrastructure",
+      "years": "2017–",
+      "cost_bn": 500,
+      "dollar_year": 2017,
+      "nominal_note": "$500bn announced; heavily scaled back since",
+      "status": "planned",
+      "confidence": "low",
+      "sources": [
+        {"title": "Wikipedia: Neom", "url": "https://en.wikipedia.org/wiki/Neom"}
+      ]
+    }
+  ]
+}
