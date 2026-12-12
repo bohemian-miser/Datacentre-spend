@@ -1,5 +1,5 @@
 {
-  "_about": "Comparison mega projects. cost_bn is in US$ billions expressed in dollars of dollar_year. Where a reputable source already published a constant-dollar figure we use it (lower error than deflating multi-decade nominal spend from one midpoint year). status: 'complete' | 'ongoing' | 'planned'. confidence: 'high' | 'medium' | 'low'. Trajectory fields (cumulative-growth chart): start_year/end_year give the spending span (end_year = latest year for ongoing projects); 'profile' maps year -> relative nominal spend that year (any units, only proportions matter); without a profile, spending is assumed even across the span and the line is drawn dashed. trajectory:true includes the project in that chart.",
+  "_about": "Comparison mega projects. cost_bn is in US$ billions expressed in dollars of dollar_year. Where a reputable source already published a constant-dollar figure we use it (lower error than deflating multi-decade nominal spend from one midpoint year). status: 'complete' | 'ongoing' | 'planned'. confidence: 'high' | 'medium' | 'low'. Trajectory fields (cumulative-growth chart): start_year/end_year give the spending span (end_year = latest year for ongoing projects); 'profile' maps year -> relative nominal spend that year (any units, only proportions matter); without a profile, spending is assumed even across the span and the line is drawn dashed. trajectory:true includes the project in that chart; default_on:false means its toggle starts unticked.",
   "projects": [
     {
       "id": "apollo",
@@ -183,7 +183,11 @@
           "title": "Wikipedia: Panama Canal (US construction)",
           "url": "https://en.wikipedia.org/wiki/History_of_the_Panama_Canal#United_States_construction_of_the_Panama_canal,_1904%E2%80%931914"
         }
-      ]
+      ],
+      "start_year": 1904,
+      "end_year": 1914,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "three-gorges",
@@ -220,7 +224,11 @@
           "title": "Wikipedia: Channel Tunnel",
           "url": "https://en.wikipedia.org/wiki/Channel_Tunnel"
         }
-      ]
+      ],
+      "start_year": 1988,
+      "end_year": 1994,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "big-dig",
@@ -237,7 +245,11 @@
           "title": "Wikipedia: Big Dig",
           "url": "https://en.wikipedia.org/wiki/Big_Dig"
         }
-      ]
+      ],
+      "start_year": 1991,
+      "end_year": 2007,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "hoover",
@@ -254,7 +266,11 @@
           "title": "US Bureau of Reclamation: Hoover Dam FAQ",
           "url": "https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html"
         }
-      ]
+      ],
+      "start_year": 1931,
+      "end_year": 1936,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "lhc",
@@ -271,7 +287,11 @@
           "title": "CERN: LHC – the guide (FAQ)",
           "url": "https://home.cern/resources/faqs/facts-and-figures-about-lhc"
         }
-      ]
+      ],
+      "start_year": 1998,
+      "end_year": 2008,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "jwst",
@@ -288,7 +308,11 @@
           "title": "Wikipedia: James Webb Space Telescope (Cost)",
           "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope#Cost_and_schedule_issues"
         }
-      ]
+      ],
+      "start_year": 1996,
+      "end_year": 2021,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "hgp",
@@ -305,7 +329,11 @@
           "title": "NHGRI: Human Genome Project fact sheet",
           "url": "https://www.genome.gov/about-genomics/educational-resources/fact-sheets/human-genome-project"
         }
-      ]
+      ],
+      "start_year": 1990,
+      "end_year": 2003,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "ww2",
@@ -390,7 +418,11 @@
           "title": "Wikipedia: CHIPS and Science Act",
           "url": "https://en.wikipedia.org/wiki/CHIPS_and_Science_Act"
         }
-      ]
+      ],
+      "start_year": 2022,
+      "end_year": 2026,
+      "trajectory": true,
+      "default_on": false
     },
     {
       "id": "neom",

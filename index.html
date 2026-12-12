@@ -24,21 +24,13 @@
         <label><input type="checkbox" id="g-log"> Log scale</label>
       </div>
       <div id="growth-chart" class="chart" role="img" aria-label="Line chart of cumulative inflation-adjusted spend against years since each project began"></div>
-    </section>
-
-    <section aria-labelledby="h-compare">
-      <h2 id="h-compare">Total cost compared</h2>
-      <div class="controls" role="group" aria-label="Chart options">
-        <label><input type="checkbox" id="opt-log"> Log scale</label>
-        <label><input type="checkbox" id="opt-planned" checked> Show pledged / planned</label>
-        <span class="cats" id="cat-filters"></span>
+      <div class="toggles-head">
+        <span>Show projects:</span>
+        <button type="button" id="g-all">All</button>
+        <button type="button" id="g-none">None</button>
+        <button type="button" id="g-reset">Default</button>
       </div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sw sw-dc"></i>Data centres</span>
-        <span><i class="sw sw-other"></i>Other mega projects</span>
-        <span><i class="sw sw-planned"></i>Pledged / planned (not yet spent)</span>
-      </div>
-      <div id="chart" class="chart" role="img" aria-label="Horizontal bar chart comparing inflation-adjusted cost of mega projects with data centre capital spending"></div>
+      <div id="g-toggles" class="toggles" role="group" aria-label="Projects shown on the chart"></div>
       <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
     </section>
 
@@ -65,8 +57,8 @@
       <ul class="method">
         <li><strong>Inflation:</strong> each figure is in dollars of a stated year and is converted with the US CPI-U annual average (BLS; pre-1913 Minneapolis Fed estimates). Where a reputable source already published a constant-dollar total (Apollo, WWII, Shuttle), we use it. That avoids deflating decades of spending from a single year. The latest years' CPI values are estimates until BLS publishes annual averages.</li>
         <li><strong>Multi-year projects</strong> without a published constant-dollar figure are deflated from a single representative year, which is approximate. The Interstate Highway System is the shakiest: published estimates run from about $500bn to $1tn in today's money.</li>
-        <li><strong>Capex is not purely data centres.</strong> See the note above. It is also <em>annual</em>: a single year of Big Tech spending is being compared with projects that took a decade or more.</li>
-        <li><strong>Pledges are not spending.</strong> Stargate and NEOM are announced budgets and are shown hatched. Individual campus announcements in the news list are often multi-year plans or filings, and they overlap with company capex, so we don't add them on top.</li>
+        <li><strong>Capex is not purely data centres.</strong> See the note above. It also predates the AI boom: Big Tech spent heavily before 2023, and the chart counts all of their capex from 2023, not just the extra.</li>
+        <li><strong>Pledges are not spending.</strong> Stargate and NEOM are announced budgets, so they appear in the sources table but not on the chart. Individual campus announcements in the news list are often multi-year plans or filings, and they overlap with company capex, so we don't add them on top.</li>
         <li><strong>Non-US projects</strong> are converted to USD at the source's stated rate and then adjusted with US CPI.</li>
         <li>Spotted an error? <a href="https://github.com/bohemian-miser/Datacentre-spend/issues">Open an issue</a>. The raw data is in <a href="https://github.com/bohemian-miser/Datacentre-spend/tree/main/data">/data</a>.</li>
       </ul>
