@@ -3,7 +3,6 @@
   'use strict';
 
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const state = { log: false, planned: true, hiddenCats: new Set() };
   let DATA = null;
 
   // ---------- helpers ----------
@@ -131,94 +130,6 @@
   }
   const hideTip = () => { tip().hidden = true; };
 
-  // ---------- main chart ----------
-  function renderChart() {
-    const host = document.getElementById('chart');
-    const { cpi } = DATA;
-    const rows = DATA.built.rows
-      .filter((r) => state.planned || r.status !== 'planned')
-      .filter((r) => !state.hiddenCats.has(r.category))
-      .sort((a, b) => b.value - a.value);
-
-    const W = Math.max(320, host.clientWidth);
-    const narrow = W < 640;
-    // On narrow screens the label sits above its bar instead of to the left.
-    const labelW = narrow ? 0 : 290;
-    const valueW = 62;
-    const rowH = narrow ? 40 : 26, barH = narrow ? 14 : 16, top = 24, bottom = 8;
-    const barOff = narrow ? 20 : (rowH - barH) / 2;
-    const plotW = W - labelW - valueW;
-    const H = top + rows.length * rowH + bottom;
-    const max = Math.max(...rows.map((r) => r.value), 1);
-    const minLog = 1;
-    const x = state.log
-      ? (v) => (Math.log10(Math.max(v, minLog)) - Math.log10(minLog)) / (Math.log10(max * 1.05) - Math.log10(minLog)) * plotW
-      : (v) => v / (max * 1.02) * plotW;
-
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H });
-    const defs = el('defs');
-    for (const [id, varName] of [['hatch-dc', '--dc'], ['hatch-other', '--other']]) {
-      const color = getComputedStyle(host).getPropertyValue(varName).trim();
-      const p = el('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-      p.append(el('rect', { width: 6, height: 6, fill: color, 'fill-opacity': 0.22 }));
-      p.append(el('rect', { width: 2.5, height: 6, fill: color }));
-      defs.append(p);
-    }
-    svg.append(defs);
-
-    // grid + axis
-    const ticks = state.log
-      ? [1, 10, 100, 1000, 10000].filter((t) => t <= max * 1.05)
-      : niceTicks(max, narrow ? 3 : 5);
-    const g = el('g', { class: 'grid' });
-    const ax = el('g', { class: 'axis' });
-    for (const t of ticks) {
-      const tx = labelW + x(t);
-      g.append(el('line', { x1: tx, x2: tx, y1: top - 4, y2: H - bottom }));
-      ax.append(el('text', { x: tx, y: top - 10, 'text-anchor': 'middle' }, fmt(t)));
-    }
-    svg.append(g, ax);
-
-    rows.forEach((r, i) => {
-      const y = top + i * rowH;
-      const row = el('g', { class: 'row' + (r.dc ? ' dc' : ''), tabindex: 0, 'aria-label': `${r.name}: ${fmt(r.value)} in ${cpi.base} dollars` });
-      row.append(el('rect', { class: 'hit', x: 0, y, width: W, height: rowH, fill: 'transparent', rx: 4 }));
-      const lbl = narrow
-        ? el('text', { class: 'label', x: 0, y: y + 14 }, truncate(r.name, 52))
-        : el('text', { class: 'label', x: labelW - 10, y: y + rowH / 2 + 4, 'text-anchor': 'end' }, truncate(r.name, 44));
-      row.append(lbl);
-      const bw = Math.max(2, x(r.value));
-      const planned = r.status === 'planned';
-      const fill = planned ? `url(#hatch-${r.dc ? 'dc' : 'other'})` : `var(${r.dc ? '--dc' : '--other'})`;
-      row.append(el('path', { d: barPath(labelW, y + barOff, bw, barH, 4), fill }));
-      row.append(el('text', { class: 'value', x: labelW + bw + 6, y: y + barOff + barH / 2 + 4 }, fmt(r.value)));
-      const html = tipHtml(r);
-      row.addEventListener('mousemove', (e) => showTip(e, html));
-      row.addEventListener('mouseleave', hideTip);
-      row.addEventListener('focus', (e) => showTip(e, html));
-      row.addEventListener('blur', hideTip);
-      svg.append(row);
-    });
-    host.replaceChildren(svg);
-  }
-
-  function tipHtml(r) {
-    const cpi = DATA.cpi;
-    const src = (r.sources || []).slice(0, 2).map((s) => esc(s.title)).join('<br>');
-    return `<div class="tt-title">${esc(r.name)}</div>
-      <div class="tt-big">${fmt(r.value)} <span class="tt-sub">in ${cpi.base} US$</span></div>
-      <div class="tt-sub">${esc(r.years)} · ${esc(r.original)}</div>
-      ${r.status === 'planned' ? '<div class="tt-sub"><em>Pledged / planned, not yet spent</em></div>' : ''}
-      ${r.note ? `<div class="tt-sub">${esc(r.note)}</div>` : ''}
-      <div class="tt-sub">Confidence: ${esc(r.confidence)}</div>
-      ${src ? `<div class="tt-sub" style="margin-top:.3rem">Source: ${src}</div>` : ''}`;
-  }
-
-  // Bar with 4px rounded data-end, square at the baseline.
-  function barPath(x0, y, w, hgt, rad) {
-    const r = Math.min(rad, w / 2, hgt / 2);
-    return `M${x0},${y}H${x0 + w - r}Q${x0 + w},${y} ${x0 + w},${y + r}V${y + hgt - r}Q${x0 + w},${y + hgt} ${x0 + w - r},${y + hgt}H${x0}Z`;
-  }
   function vBarPath(x, yBase, w, hgt, rad) {
     const r = Math.min(rad, w / 2, hgt);
     const yt = yBase - hgt;
@@ -235,7 +146,7 @@
   }
 
   // ---------- cumulative growth chart ----------
-  const gState = { range: '10', log: false };
+  const gState = { range: '10', log: false, hidden: null };
 
   function buildSeries() {
     const { cpi, dc, mega } = DATA;
@@ -249,7 +160,7 @@
       if (c.kind === 'guidance' && guidanceFrom == null) guidanceFrom = i;
       pts.push({ x: i + 1, y: cum, year: c.year });
     });
-    out.push({ id: 'dc', dc: true, name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
+    out.push({ id: 'dc', dc: true, category: 'Data centres', defaultOn: true, name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
       start: dc.capex[0].year, pts, est: false, guidanceFrom,
       note: 'Amazon, Alphabet, Microsoft and Meta. Final year is guidance.' });
 
@@ -264,7 +175,7 @@
       const pts = [{ x: 0, y: 0 }];
       years.forEach((y, i) => { c += total * w[i] / sum; pts.push({ x: i + 1, y: c, year: y }); });
       out.push({ id: p.id, dc: false, name: p.name, short: p.name.replace(/\s*\(.*\)$/, ''),
-        start: p.start_year, pts, est: !p.profile,
+        start: p.start_year, pts, est: !p.profile, category: p.category, defaultOn: p.default_on !== false,
         note: p.profile ? p.profile_note : 'No annual figures published: total spread evenly across ' + p.start_year + '–' + p.end_year + '.' });
     }
     return out;
@@ -273,7 +184,13 @@
   function renderGrowth() {
     const host = document.getElementById('growth-chart');
     const all = DATA.series || (DATA.series = buildSeries());
-    const series = all;
+    if (!gState.hidden) gState.hidden = new Set(all.filter((s) => !s.defaultOn).map((s) => s.id));
+    const series = all.filter((s) => !gState.hidden.has(s.id));
+    renderToggles(all);
+    if (!series.length) {
+      host.replaceChildren(h('p', { class: 'empty' }, 'No projects selected. Tick some below.'));
+      return;
+    }
     const W = Math.max(320, host.clientWidth);
     const narrow = W < 640;
     const H = narrow ? 360 : 440;
@@ -281,7 +198,7 @@
     const pw = W - left - right, ph = H - top - bottom;
     const xMax = gState.range === '10' ? 10 : Math.max(...series.map((s) => s.pts.length - 1));
     const vis = series.map((s) => ({ ...s, v: s.pts.filter((p) => p.x <= xMax) }));
-    const yMaxRaw = Math.max(...vis.flatMap((s) => s.v.map((p) => p.y)));
+    const yMaxRaw = Math.max(1, ...vis.flatMap((s) => s.v.map((p) => p.y)));
     const logMin = 1;
     const yTicks = gState.log ? [1, 10, 100, 1000, 10000].filter((t) => t <= yMaxRaw * 1.5) : niceTicks(yMaxRaw, 5);
     const yMax = gState.log ? yMaxRaw * 1.3 : Math.max(yMaxRaw * 1.04, yTicks[yTicks.length - 1]);
@@ -368,9 +285,31 @@
     host.replaceChildren(svg);
   }
 
+  function renderToggles(all) {
+    const box = document.getElementById('g-toggles');
+    if (box.childElementCount) { // already built: just sync ticks so keyboard focus isn't lost
+      box.querySelectorAll('input[data-id]').forEach((cb) => { cb.checked = !gState.hidden.has(cb.dataset.id); });
+      return;
+    }
+    const cats = [...new Set(all.map((s) => s.category))];
+    box.replaceChildren(...cats.map((c) => h('div', { class: 'tgroup' },
+      h('span', { class: 'tcat' }, c),
+      h('div', { class: 'titems' }, ...all.filter((s) => s.category === c).map((s) => {
+        const cb = h('input', { type: 'checkbox', 'data-id': s.id });
+        cb.checked = !gState.hidden.has(s.id);
+        cb.addEventListener('change', () => { cb.checked ? gState.hidden.delete(s.id) : gState.hidden.add(s.id); renderGrowth(); });
+        const sw = h('i', { class: 'lsw' + (s.dc ? ' dc' : '') + (s.est ? ' est' : '') });
+        return h('label', { class: 'tog' }, cb, sw, s.short);
+      })))));
+  }
+
   function wireGrowth() {
     document.querySelectorAll('input[name="g-range"]').forEach((r) => r.addEventListener('change', (e) => { gState.range = e.target.value; renderGrowth(); }));
     document.getElementById('g-log').addEventListener('change', (e) => { gState.log = e.target.checked; renderGrowth(); });
+    const all = () => DATA.series || (DATA.series = buildSeries());
+    document.getElementById('g-all').addEventListener('click', () => { gState.hidden = new Set(); renderGrowth(); });
+    document.getElementById('g-none').addEventListener('click', () => { gState.hidden = new Set(all().map((s) => s.id)); renderGrowth(); });
+    document.getElementById('g-reset').addEventListener('click', () => { gState.hidden = null; renderGrowth(); });
   }
 
   // ---------- capex stacked chart ----------
@@ -486,27 +425,15 @@
       `All figures in ${cpi.base} US dollars unless noted. Data last updated ${DATA.dc.last_updated}.${est}`;
   }
 
-  function renderFilters() {
-    const cats = [...new Set(DATA.built.rows.map((r) => r.category))];
-    const box = document.getElementById('cat-filters');
-    box.replaceChildren(...cats.map((c) => {
-      const cb = h('input', { type: 'checkbox' }); cb.checked = true;
-      cb.addEventListener('change', () => { cb.checked ? state.hiddenCats.delete(c) : state.hiddenCats.add(c); renderChart(); });
-      return h('label', {}, cb, ' ' + c);
-    }));
-    document.getElementById('opt-log').addEventListener('change', (e) => { state.log = e.target.checked; renderChart(); });
-    document.getElementById('opt-planned').addEventListener('change', (e) => { state.planned = e.target.checked; renderChart(); });
-  }
-
   // ---------- boot ----------
   async function load() {
     const get = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
     const [cpiRaw, mega, dc, news] = await Promise.all(['data/cpi.json', 'data/megaprojects.json', 'data/datacentres.json', 'data/news.json'].map(get));
     DATA = { cpi: makeCpi(cpiRaw), mega, dc, news };
     DATA.built = buildRows(DATA);
-    renderHeader(); renderFilters(); wireGrowth(); renderChart(); renderGrowth(); renderCapex(); renderNews(); renderSources();
-    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderChart(); renderGrowth(); renderCapex(); }, 120); });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { renderChart(); renderGrowth(); renderCapex(); });
+    renderHeader(); wireGrowth(); renderGrowth(); renderCapex(); renderNews(); renderSources();
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderGrowth(); renderCapex(); }, 120); });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { renderGrowth(); renderCapex(); });
   }
   load().catch((e) => { document.getElementById('lede').textContent = 'Failed to load data: ' + e.message; console.error(e); });
 })();
