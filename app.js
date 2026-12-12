@@ -298,7 +298,7 @@
     }
     const xStep = xMax <= 12 ? 1 : xMax <= 25 ? 5 : 10;
     for (let x = 0; x <= xMax; x += xStep) ax.append(el('text', { x: X(x), y: top + ph + 16, 'text-anchor': 'middle' }, String(x)));
-    ax.append(el('text', { x: left + pw / 2, y: H - 2, 'text-anchor': 'middle' }, 'Years since spending began'));
+    ax.append(el('text', { x: left + pw / 2, y: H - 2, 'text-anchor': 'middle' }, 'Years since inception'));
     svg.append(g, ax);
 
     const color = (s) => `var(${s.dc ? '--dc' : '--other'})`;
@@ -354,7 +354,7 @@
       host.classList.add('hovering');
       for (const { s, grp } of groups) grp.classList.toggle('hot', s === best);
       const rows = vis.map((s) => ({ s, v: valueAt(s, x), done: x >= s.pts.length - 1 })).sort((a, b) => b.v - a.v);
-      const html = `<div class="tt-title">Year ${x} of spending</div><table>${rows.map((r) =>
+      const html = `<div class="tt-title">${x} year${x === 1 ? '' : 's'} since inception</div><table>${rows.map((r) =>
         `<tr${r.s === best ? ' style="font-weight:600"' : ''}><td><span class="tt-sw" style="background:${color(r.s)}"></span>${esc(r.s.short)}${r.s.pts[x] && r.s.pts[x].year ? ` <span class="tt-sub">(${r.s.pts[x].year})</span>` : ''}</td><td class="num">${fmt(r.v)}${r.done && x > 0 ? ' ✓' : ''}</td></tr>`).join('')}</table>
         ${best ? `<div class="tt-sub" style="margin-top:.3rem">${esc(best.short)}: ${esc(best.note || '')}</div>` : ''}
         <div class="tt-sub">✓ = finished; total shown. ${DATA.cpi.base} US$.</div>`;
