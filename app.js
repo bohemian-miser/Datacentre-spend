@@ -146,7 +146,7 @@
   }
 
   // ---------- cumulative growth chart ----------
-  const gState = { range: '10', log: false, hidden: null };
+  const gState = { range: 'all', log: false, hidden: null };
 
   function buildSeries() {
     const { cpi, dc, mega } = DATA;
@@ -160,7 +160,9 @@
       if (c.kind === 'guidance' && guidanceFrom == null) guidanceFrom = i;
       pts.push({ x: i + 1, y: cum, year: c.year });
     });
-    out.push({ id: 'dc', dc: true, category: 'Data centres', defaultOn: true, name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
+    out.push({ id: 'dc', dc: true, category: 'Data centres', defaultOn: true, color: DC_COLOR,
+      sourceShort: 'Company reports', sourceUrl: (dc.capex[dc.capex.length - 1].sources[0] || {}).url,
+      name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
       start: dc.capex[0].year, pts, est: false, guidanceFrom,
       note: 'Amazon, Alphabet, Microsoft and Meta. Final year is guidance.' });
 
@@ -176,10 +178,41 @@
       years.forEach((y, i) => { c += total * w[i] / sum; pts.push({ x: i + 1, y: c, year: y }); });
       out.push({ id: p.id, dc: false, name: p.name, short: p.name.replace(/\s*\(.*\)$/, ''),
         start: p.start_year, pts, est: !p.profile, category: p.category, defaultOn: p.default_on !== false,
+        color: p.color || '#6f7f8f', sourceShort: p.source_short, sourceUrl: (p.sources[0] || {}).url, ongoing: p.status === 'ongoing',
         note: p.profile ? p.profile_note : 'No annual figures published: total spread evenly across ' + p.start_year + '–' + p.end_year + '.' });
     }
     return out;
   }
+
+  const DC_COLOR = '#c0545f';
+
+  // Monotone cubic (Fritsch–Carlson) path: smooth, never overshoots, so cumulative lines stay monotone.
+  function smoothPath(pts) {
+    const n = pts.length;
+    if (n < 2) return '';
+    if (n === 2) return `M${pts[0][0]},${pts[0][1]}L${pts[1][0]},${pts[1][1]}`;
+    const dx = [], m = [], t = [];
+    for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2];
+    for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+      const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+      if (s > 9) { const k = 3 / Math.sqrt(s); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h3 = dx[i] / 3;
+      d += `C${(pts[i][0] + h3).toFixed(1)},${(pts[i][1] + t[i] * h3).toFixed(1)} ${(pts[i + 1][0] - h3).toFixed(1)},${(pts[i + 1][1] - t[i + 1] * h3).toFixed(1)} ${pts[i + 1][0].toFixed(1)},${pts[i + 1][1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  const niceCeil = (v) => {
+    const mag = Math.pow(10, Math.floor(Math.log10(v)));
+    return [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= v - 1e-9);
+  };
+  const yrs = (n) => `${n}yr`;
 
   function renderGrowth() {
     const host = document.getElementById('growth-chart');
@@ -187,72 +220,130 @@
     if (!gState.hidden) gState.hidden = new Set(all.filter((s) => !s.defaultOn).map((s) => s.id));
     const series = all.filter((s) => !gState.hidden.has(s.id));
     renderToggles(all);
+    renderSourceLine(series);
     if (!series.length) {
       host.replaceChildren(h('p', { class: 'empty' }, 'No projects selected. Tick some below.'));
       return;
     }
     const W = Math.max(320, host.clientWidth);
     const narrow = W < 640;
-    const H = narrow ? 360 : 440;
-    const left = 52, right = narrow ? 112 : 215, top = 16, bottom = 36;
+    const H = narrow ? 420 : 560;
+    const left = narrow ? 44 : 62, right = narrow ? 8 : 24, top = narrow ? 56 : 24, bottom = 50;
     const pw = W - left - right, ph = H - top - bottom;
-    const xMax = gState.range === '10' ? 10 : Math.max(...series.map((s) => s.pts.length - 1));
+    const fullMax = Math.max(...series.map((s) => s.pts.length - 1));
+    const xMax = gState.range === '10' ? 10 : Math.ceil((fullMax + 2) / 10) * 10;
     const vis = series.map((s) => ({ ...s, v: s.pts.filter((p) => p.x <= xMax) }));
-    const yMaxRaw = Math.max(1, ...vis.flatMap((s) => s.v.map((p) => p.y)));
+
+    // Y range: fit the comparison projects; the data-centre line may run off the top (as a projection would).
+    const others = vis.filter((s) => !s.dc);
+    const dc = vis.find((s) => s.dc);
+    const dcActual = dc ? dc.v.slice(0, (dc.guidanceFrom ?? dc.v.length - 1) + 1) : [];
+    const dcLastActual = dcActual[dcActual.length - 1];
+    let yNeed = Math.max(1, ...others.flatMap((s) => s.v.map((p) => p.y)), dcLastActual ? dcLastActual.y * 1.08 : 0);
+    if (dc) yNeed = Math.max(yNeed, 1000);
     const logMin = 1;
-    const yTicks = gState.log ? [1, 10, 100, 1000, 10000].filter((t) => t <= yMaxRaw * 1.5) : niceTicks(yMaxRaw, 5);
-    const yMax = gState.log ? yMaxRaw * 1.3 : Math.max(yMaxRaw * 1.04, yTicks[yTicks.length - 1]);
+    let yMax, yTicks;
+    if (gState.log) {
+      yMax = Math.pow(10, Math.ceil(Math.log10(Math.max(...vis.flatMap((s) => s.v.map((p) => p.y))))));
+      yTicks = [1, 10, 100, 1000, 10000].filter((t) => t <= yMax);
+    } else {
+      const step = niceCeil(yNeed / 4);
+      yMax = Math.ceil(yNeed / step - 1e-9) * step;
+      yTicks = [];
+      for (let t = 0; t <= yMax + 1e-9; t += step) yTicks.push(t);
+    }
     const X = (x) => left + x / xMax * pw;
     const Y = gState.log
       ? (v) => top + ph * (1 - (Math.log10(Math.max(v, logMin)) - Math.log10(logMin)) / (Math.log10(yMax) - Math.log10(logMin)))
       : (v) => top + ph * (1 - v / yMax);
 
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H });
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'growth' });
+    const clipId = 'plot-clip';
+    const defs = el('defs');
+    const cp = el('clipPath', { id: clipId });
+    cp.append(el('rect', { x: left - 6, y: 0, width: pw + right + 6, height: top + ph + 1 }));
+    defs.append(cp);
+    svg.append(defs);
+
+    // Title block, top right (as in a printed chart)
+    const tg = el('g', { class: 'ctitle' });
+    const tx = narrow ? left : left + pw;
+    const anchor = narrow ? 'start' : 'end';
+    tg.append(el('text', { class: 'ct-main', x: tx, y: narrow ? 18 : top + 34, 'text-anchor': anchor }, 'Data centres vs. mega projects'));
+    tg.append(el('text', { class: 'ct-sub', x: tx, y: narrow ? 38 : top + 60, 'text-anchor': anchor }, `Cumulative inflation-adjusted cost, ${DATA.cpi.base} US$`));
+    svg.append(tg);
+
     const g = el('g', { class: 'grid' }), ax = el('g', { class: 'axis' });
     for (const t of yTicks) {
-      g.append(el('line', { x1: left, x2: left + pw, y1: Y(t), y2: Y(t) }));
-      ax.append(el('text', { x: left - 6, y: Y(t) + 4, 'text-anchor': 'end' }, fmt(t)));
+      if (t > 0) g.append(el('line', { x1: left, x2: left + pw, y1: Y(t), y2: Y(t) }));
+      ax.append(el('text', { class: 'tick', x: left - 8, y: Y(t) + 5, 'text-anchor': 'end' }, fmtAxis(t)));
     }
-    const xStep = xMax <= 12 ? 1 : xMax <= 25 ? 5 : 10;
-    for (let x = 0; x <= xMax; x += xStep) ax.append(el('text', { x: X(x), y: top + ph + 16, 'text-anchor': 'middle' }, String(x)));
-    ax.append(el('text', { x: left + pw / 2, y: H - 2, 'text-anchor': 'middle' }, 'Years since inception'));
+    ax.append(el('line', { class: 'axis-line', x1: left, x2: left, y1: top, y2: top + ph }));
+    ax.append(el('line', { class: 'axis-line', x1: left, x2: left + pw, y1: top + ph, y2: top + ph }));
+    const xStep = xMax <= 12 ? 1 : 10;
+    for (let x = 0; x <= xMax; x += xStep) ax.append(el('text', { class: 'tick', x: X(x), y: top + ph + 20, 'text-anchor': 'middle' }, String(x)));
+    ax.append(el('text', { class: 'axis-title', x: left + pw / 2, y: H - 6, 'text-anchor': 'middle' }, 'Years from start of programme'));
     svg.append(g, ax);
 
-    const color = (s) => `var(${s.dc ? '--dc' : '--other'})`;
+    const plot = el('g', { 'clip-path': `url(#${clipId})` });
+    svg.append(plot);
     const groups = [];
-    // draw non-DC first so the DC line sits on top
     for (const s of [...vis].sort((a, b) => (a.dc ? 1 : 0) - (b.dc ? 1 : 0))) {
       const grp = el('g', { class: 'series' + (s.dc ? ' dc' : ''), 'data-id': s.id });
-      const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
-      if (s.dc && s.guidanceFrom != null && s.guidanceFrom + 1 < s.v.length + 1) {
-        const solid = s.v.slice(0, s.guidanceFrom + 1), dash = s.v.slice(s.guidanceFrom);
-        grp.append(el('path', { class: 'line dc', d: path(solid), stroke: color(s) }));
-        grp.append(el('path', { class: 'line dc est', d: path(dash), stroke: color(s) }));
+      const xy = (pts) => pts.map((p) => [X(p.x), Y(p.y)]);
+      let end;
+      if (s.dc) {
+        const gi = s.guidanceFrom ?? s.v.length - 1;
+        const solid = s.v.slice(0, gi + 1), proj = s.v.slice(gi);
+        grp.append(el('path', { class: 'line dc', d: smoothPath(xy(solid)), stroke: s.color }));
+        if (proj.length > 1) grp.append(el('path', { class: 'line proj', d: smoothPath(xy(proj)), stroke: s.color }));
+        end = solid[solid.length - 1];
       } else {
-        grp.append(el('path', { class: 'line' + (s.est ? ' est' : '') + (s.dc ? ' dc' : ''), d: path(s.v), stroke: color(s) }));
+        grp.append(el('path', { class: 'line', d: smoothPath(xy(s.v)), stroke: s.color }));
+        end = s.v[s.v.length - 1];
       }
-      const last = s.v[s.v.length - 1];
-      grp.append(el('circle', { class: 'dot', cx: X(last.x), cy: Y(last.y), r: s.dc ? 4.5 : 3.5, fill: color(s) }));
-      groups.push({ s, grp, last });
-      svg.append(grp);
+      grp.append(el('circle', { class: 'dot', cx: X(end.x), cy: Y(end.y), r: s.dc ? 4.5 : 4, fill: s.color }));
+      plot.append(grp);
+      groups.push({ s, grp, end });
     }
 
-    // End labels, nudged apart vertically so they don't collide.
-    const labels = groups.map(({ s, grp, last }) => ({ s, grp, x: X(last.x) + 7, y: Y(last.y) + 4 }))
-      .sort((a, b) => a.y - b.y);
-    const gap = 13;
-    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < gap) labels[i].y = labels[i - 1].y + gap;
-    const over = labels.length ? labels[labels.length - 1].y - (top + ph + 4) : 0;
-    if (over > 0) {
-      labels[labels.length - 1].y -= over;
-      for (let i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < gap) labels[i].y = labels[i + 1].y - gap;
-    }
-    for (const l of labels) {
-      const txt = narrow ? truncate(l.s.short, 12) : truncate(l.s.short, 24);
-      const val = fmt(l.s.v[l.s.v.length - 1].y);
-      // Narrow screens: names only (values are in the tooltip), except the highlighted data-centre line.
-      const label = narrow ? (l.s.dc ? val : txt) : `${txt} ${val}`;
-      l.grp.append(el('text', { class: 'end-label' + (l.s.dc ? ' dc' : ''), x: l.x, y: l.y }, label));
+    // Two-line labels in the series colour: name, then "$X, Nyr".
+    const fs = narrow ? 11 : 15, lh = fs * 1.3, cw = fs * 0.5;
+    const placed = [];
+    const cands = groups.map(({ s, grp, end }) => {
+      const years = end.x;
+      const clipped = end.x < s.pts.length - 1; // cut off by the 10-year window
+      const l1 = s.dc ? 'Data centre capex' : (narrow ? truncate(s.short, 22) : s.short);
+      const l2 = s.dc ? `≈${fmtB(end.y)} in ${years} years` : `${fmtB(end.y)}, ${clipped ? `${years}yr so far` : yrs(years) + (s.ongoing ? ' (to date)' : '')}`;
+      const w = Math.max(l1.length, l2.length) * cw + 8;
+      let x = X(end.x) + 7, anchor = 'start';
+      if (x + w > W - 2) { x = X(end.x) - 7; anchor = 'end'; }
+      return { s, grp, l1, l2, w, x, anchor, y0: Y(end.y) + fs * 0.35, end };
+    });
+    // Biggest projects get first pick of label space; a label with no clear spot is dropped
+    // (the line keeps its colour, toggle swatch and tooltip).
+    cands.sort((a, b) => (b.s.dc - a.s.dc) || (b.end.y - a.end.y));
+    const box = (l, y) => ({ x0: l.anchor === 'start' ? l.x : l.x - l.w, x1: l.anchor === 'start' ? l.x + l.w : l.x, y0: y - fs, y1: y + lh + 2 });
+    const clash = (A, B) => A.x0 < B.x1 && B.x0 < A.x1 && A.y0 < B.y1 && B.y0 < A.y1;
+    const titleBox = narrow ? { x0: 0, x1: W, y0: 0, y1: top - 4 } : { x0: left + pw - 420, x1: W, y0: top, y1: top + 70 };
+    for (const l of cands) {
+      let ok = null;
+      for (const off of [0, 1, -1, 2, -2, 3, -3]) {
+        const y = l.y0 + off * lh;
+        if (y - fs < top - 2 || y + lh > top + ph + 2) continue;
+        const B = box(l, y);
+        if (clash(B, titleBox) || placed.some((p) => clash(B, p.b))) continue;
+        ok = { y, b: B }; break;
+      }
+      if (!ok) continue;
+      placed.push(ok);
+      const t = el('text', { class: 'end-label', x: l.x, y: ok.y, 'text-anchor': l.anchor, style: `fill:${l.s.color};font-size:${fs}px` });
+      t.append(el('tspan', { x: l.x, dy: 0 }, l.l1));
+      t.append(el('tspan', { x: l.x, dy: lh }, l.l2));
+      l.grp.append(t);
+      if (l.s.dc && l.end.year && !narrow) {
+        l.grp.append(el('text', { class: 'year-tag', x: X(l.end.x) - 7, y: Y(l.end.y) + 4, 'text-anchor': 'end', style: `font-size:${fs * 0.85}px` }, String(l.end.year)));
+      }
     }
 
     // Crosshair + tooltip; the nearest line is highlighted.
@@ -271,8 +362,8 @@
       host.classList.add('hovering');
       for (const { s, grp } of groups) grp.classList.toggle('hot', s === best);
       const rows = vis.map((s) => ({ s, v: valueAt(s, x), done: x >= s.pts.length - 1 })).sort((a, b) => b.v - a.v);
-      const html = `<div class="tt-title">${x} year${x === 1 ? '' : 's'} since inception</div><table>${rows.map((r) =>
-        `<tr${r.s === best ? ' style="font-weight:600"' : ''}><td><span class="tt-sw" style="background:${color(r.s)}"></span>${esc(r.s.short)}${r.s.pts[x] && r.s.pts[x].year ? ` <span class="tt-sub">(${r.s.pts[x].year})</span>` : ''}</td><td class="num">${fmt(r.v)}${r.done && x > 0 ? ' ✓' : ''}</td></tr>`).join('')}</table>
+      const html = `<div class="tt-title">Year ${x} from start</div><table>${rows.map((r) =>
+        `<tr${r.s === best ? ' style="font-weight:600"' : ''}><td><span class="tt-sw" style="background:${r.s.color}"></span>${esc(r.s.short)}${r.s.pts[x] && r.s.pts[x].year ? ` <span class="tt-sub">(${r.s.pts[x].year})</span>` : ''}</td><td class="num">${fmt(r.v)}${r.done && x > 0 ? ' ✓' : ''}</td></tr>`).join('')}</table>
         ${best ? `<div class="tt-sub" style="margin-top:.3rem">${esc(best.short)}: ${esc(best.note || '')}</div>` : ''}
         <div class="tt-sub">✓ = finished; total shown. ${DATA.cpi.base} US$.</div>`;
       showTip(e, html);
@@ -283,6 +374,34 @@
       for (const { grp } of groups) grp.classList.remove('hot');
     });
     host.replaceChildren(svg);
+  }
+
+  // "$620B" / "$1.3T" style for chart labels.
+  function fmtB(v) {
+    if (v >= 1000) return '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'T';
+    if (v >= 10) return '$' + Math.round(v) + 'B';
+    return '$' + v.toFixed(1).replace(/\.0$/, '') + 'B';
+  }
+
+  // "$250B" style axis labels, like the printed chart.
+  function fmtAxis(v) {
+    if (v === 0) return '$0';
+    if (v >= 1000) return '$' + (v / 1000).toString().replace(/(\.\d{2})\d+$/, '$1') + 'T';
+    if (v < 1) return '$' + Math.round(v * 1000) + 'M';
+    return '$' + Math.round(v) + 'B';
+  }
+
+  function renderSourceLine(series) {
+    const box = document.getElementById('g-sources');
+    if (!box) return;
+    const seen = new Map();
+    for (const s of series) if (s.sourceShort && !seen.has(s.sourceShort)) seen.set(s.sourceShort, s);
+    const parts = [];
+    for (const [name, s] of seen) {
+      if (parts.length) parts.push(' · ');
+      parts.push(h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener', style: `color:${s.color}` }, name));
+    }
+    box.replaceChildren('Sources: ', ...parts);
   }
 
   function renderToggles(all) {
@@ -298,8 +417,8 @@
         const cb = h('input', { type: 'checkbox', 'data-id': s.id });
         cb.checked = !gState.hidden.has(s.id);
         cb.addEventListener('change', () => { cb.checked ? gState.hidden.delete(s.id) : gState.hidden.add(s.id); renderGrowth(); });
-        const sw = h('i', { class: 'lsw' + (s.dc ? ' dc' : '') + (s.est ? ' est' : '') });
-        return h('label', { class: 'tog' }, cb, sw, s.short);
+        const sw = h('i', { class: 'lsw' + (s.dc ? ' dc' : ''), style: `border-top-color:${s.color}` });
+        return h('label', { class: 'tog' }, cb, sw, s.short + (s.est ? '*' : ''));
       })))));
   }
 

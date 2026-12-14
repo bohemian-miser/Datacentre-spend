@@ -1,10 +1,10 @@
 .viz-root {
   color-scheme: light;
-  --surface-1: #ffffff;
-  --surface-2: #f6f6f4;
+  --surface-1: #fbfaf6;
+  --surface-2: #f2f0e9;
   --text-primary: #191919;
   --text-secondary: #666666;
-  --grid: #e6e6e6;
+  --grid: #ebe8df;
   --dc: #f47230;
   --other: #257de0;
   --series-1: #257de0;
@@ -15,8 +15,8 @@
 @media (prefers-color-scheme: dark) {
   .viz-root {
     color-scheme: dark;
-    --surface-1: #191919;
-    --surface-2: #222222;
+    --surface-1: #1c1b19;
+    --surface-2: #262522;
     --text-primary: #efefef;
     --text-secondary: #9c9c9c;
     --grid: #333333;
@@ -27,18 +27,18 @@
     --series-3: #00a888;
     --series-4: #d28e05;
   }
-  body { background: #191919; }
+  body { background: #1c1b19; }
 }
 
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Source Serif 4", "Source Serif Pro", "Iowan Old Style", Charter, Georgia, serif;
   line-height: 1.5;
-  background: #ffffff;
+  background: #fbfaf6;
 }
 .viz-root {
-  max-width: 980px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
   color: var(--text-primary);
@@ -111,8 +111,6 @@ footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
 .chart .series { transition: opacity .12s; }
 .chart.hovering .series { opacity: .25; }
 .chart.hovering .series.hot { opacity: 1; }
-.chart .end-label { font-size: 11.5px; }
-.chart .end-label.dc { font-weight: 700; }
 .chart .crosshair { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 2 3; }
 .chart .dot { stroke: var(--surface-1); stroke-width: 2; }
 .dash-key { border-bottom: 2px dashed var(--text-secondary); }
@@ -137,3 +135,29 @@ footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
 .lsw.dc { border-top: 3px solid var(--dc); }
 .empty { color: var(--text-secondary); padding: 3rem 0; text-align: center; }
 @media (max-width: 600px) { .tgroup { grid-template-columns: 1fr; } }
+
+/* Hero chart, styled like a printed figure */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero { margin-top: 1.5rem; }
+.growth text { font-family: inherit; }
+.chart.growth-host .ct-main, .growth .ct-main { font-size: 30px; fill: var(--text-primary); }
+.growth .ct-sub { font-size: 18px; fill: var(--text-secondary); }
+.growth .axis .tick { font-size: 15px; fill: var(--text-primary); }
+.growth .axis .axis-title { font-size: 18px; fill: var(--text-primary); }
+.growth .axis-line { stroke: var(--text-secondary); stroke-width: 1; }
+.growth .grid line { stroke: var(--grid); stroke-width: 1; }
+.growth .line { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.growth .line.dc { stroke-width: 3; }
+.growth .line.proj { stroke-width: 2.5; stroke-dasharray: 7 6; opacity: .55; }
+.growth .end-label { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
+.growth .year-tag { fill: var(--text-secondary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; }
+.growth .dot { stroke: none; }
+@media (max-width: 640px) {
+  .chart.growth-host .ct-main, .growth .ct-main { font-size: 19px; }
+  .growth .ct-sub { font-size: 13px; }
+  .growth .axis .tick { font-size: 11px; }
+  .growth .axis .axis-title { font-size: 13px; }
+}
+.g-sources { text-align: right; font-size: .85rem; color: var(--text-secondary); margin: .25rem 0 1rem; }
+.g-sources a { text-decoration: none; }
+.g-sources a:hover { text-decoration: underline; }
