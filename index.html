@@ -15,15 +15,15 @@
       <p class="meta" id="meta"></p>
     </header>
 
-    <section aria-labelledby="h-growth">
-      <h2 id="h-growth">Cumulative spend since inception</h2>
-      <p class="note">Every project starts at zero at its inception (the year spending began). The y-axis is cumulative spend in today's dollars, each year's spending adjusted separately. Data centres start in 2023, the first full year after ChatGPT's launch; the final year is company guidance. <span class="dash-key">Dashed lines</span> have no published year-by-year figures, so their totals are spread evenly over the project's years.</p>
-      <div class="controls" role="group" aria-label="Growth chart options">
-        <label><input type="radio" name="g-range" value="10" checked> First 10 years</label>
-        <label><input type="radio" name="g-range" value="all"> Full lifetime</label>
+    <section aria-labelledby="h-growth" class="hero">
+      <h2 id="h-growth" class="sr-only">Data centres vs. mega projects: cumulative spend from the start of each programme</h2>
+      <div id="growth-chart" class="chart" role="img" aria-label="Line chart of cumulative inflation-adjusted spend against years from the start of each programme"></div>
+      <p id="g-sources" class="g-sources"></p>
+      <div class="controls" role="group" aria-label="Chart options">
+        <label><input type="radio" name="g-range" value="all" checked> Full lifetime</label>
+        <label><input type="radio" name="g-range" value="10"> First 10 years</label>
         <label><input type="checkbox" id="g-log"> Log scale</label>
       </div>
-      <div id="growth-chart" class="chart" role="img" aria-label="Line chart of cumulative inflation-adjusted spend against years since each project began"></div>
       <div class="toggles-head">
         <span>Show projects:</span>
         <button type="button" id="g-all">All</button>
@@ -31,6 +31,7 @@
         <button type="button" id="g-reset">Default</button>
       </div>
       <div id="g-toggles" class="toggles" role="group" aria-label="Projects shown on the chart"></div>
+      <p class="note">Each line starts at zero in the year its spending began and shows cumulative spend in today's dollars, each year adjusted for inflation separately. Data centre capex is Amazon, Alphabet, Microsoft and Meta from 2023, the first full year after ChatGPT's launch. The dashed part is 2026 company guidance and can run off the top of the chart. Projects marked * have no published year-by-year figures, so their totals are spread evenly across their years.</p>
       <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
     </section>
 
