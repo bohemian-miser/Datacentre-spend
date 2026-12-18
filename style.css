@@ -161,3 +161,4 @@ footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
 .g-sources { text-align: right; font-size: .85rem; color: var(--text-secondary); margin: .25rem 0 1rem; }
 .g-sources a { text-decoration: none; }
 .g-sources a:hover { text-decoration: underline; }
+.growth .leader { fill: none; stroke-width: 1; opacity: .6; }
