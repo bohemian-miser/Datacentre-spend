@@ -1,49 +1,178 @@
 {
   "_about": "Data-centre spend. 'capex' holds calendar-year capital expenditure (US$ bn, nominal, i.e. dollar_year = year) for the largest AI/cloud builders. Big-tech capex is the best public proxy for data-centre spend, but it is not identical: it also includes offices, network, and (for Amazon) logistics. Most of it is now servers, chips and data-centre buildings. 'kind': 'actual' = reported; 'guidance' = company outlook; 'estimate' = our sum/approximation. 'projects' are individual announced initiatives, shown separately because they overlap with company capex.",
-  "last_updated": "2026-12-07",
-  "companies": ["Amazon", "Alphabet", "Microsoft", "Meta"],
+  "last_updated": "2026-12-18",
+  "companies": [
+    "Amazon",
+    "Alphabet",
+    "Microsoft",
+    "Meta"
+  ],
   "capex": [
+    {
+      "year": 2020,
+      "kind": "estimate",
+      "values": {
+        "Amazon": 40.1,
+        "Alphabet": 22.3,
+        "Microsoft": 18.0,
+        "Meta": 15.1
+      },
+      "note": "Pre-AI-boom baseline. Microsoft is an estimate: the average of fiscal 2020 ($15.4bn) and fiscal 2021 ($20.6bn) cash capex, excluding finance leases. Amazon is the sum of quarterly purchases of property and equipment.",
+      "sources": [
+        {
+          "title": "Alphabet 10-K FY2021 (2020 capex $22.3bn, 2021 $24.6bn)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm"
+        },
+        {
+          "title": "Charted Facts: Big Tech capex by quarter (SEC cash-flow data)",
+          "url": "https://chartedfacts.com/charts/big-tech-capex-by-quarter"
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "kind": "estimate",
+      "values": {
+        "Amazon": 61.1,
+        "Alphabet": 24.6,
+        "Microsoft": 22.2,
+        "Meta": 19.2
+      },
+      "note": "Microsoft is an estimate: the average of fiscal 2021 and fiscal 2022 cash capex. Meta includes finance-lease principal.",
+      "sources": [
+        {
+          "title": "Alphabet 10-K FY2021",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm"
+        },
+        {
+          "title": "Finbox: Amazon capital expenditures history",
+          "url": "https://finbox.com/NASDAQGS:AMZN/explorer/capex/"
+        },
+        {
+          "title": "marketstats.ai: Big Tech capex growth FY2021–FY2025",
+          "url": "https://marketstats.ai/graphics/big-tech-capital-expenditure-growth-fy2021-fy2025/"
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "kind": "estimate",
+      "values": {
+        "Amazon": 63.6,
+        "Alphabet": 31.5,
+        "Microsoft": 26.0,
+        "Meta": 32.0
+      },
+      "note": "Microsoft is an estimate: the average of fiscal 2022 and fiscal 2023 cash capex. Meta includes finance-lease principal. The four-company total of about $150–160bn matches secondary estimates.",
+      "sources": [
+        {
+          "title": "Finbox: Amazon capital expenditures history",
+          "url": "https://finbox.com/NASDAQGS:AMZN/explorer/capex/"
+        },
+        {
+          "title": "marketstats.ai: Big Tech capex growth FY2021–FY2025",
+          "url": "https://marketstats.ai/graphics/big-tech-capital-expenditure-growth-fy2021-fy2025/"
+        },
+        {
+          "title": "Visual Capitalist: Big Tech AI spending over time",
+          "url": "https://www.visualcapitalist.com/visualized-big-tech-ai-spending/"
+        }
+      ]
+    },
     {
       "year": 2023,
       "kind": "actual",
-      "values": {"Amazon": 48.1, "Alphabet": 32.3, "Microsoft": 41.2, "Meta": 28.1},
+      "values": {
+        "Amazon": 48.1,
+        "Alphabet": 32.3,
+        "Microsoft": 41.2,
+        "Meta": 28.1
+      },
       "note": "Microsoft figure is a calendar-year approximation (its fiscal year ends in June).",
       "sources": [
-        {"title": "Platformonomics: Follow the CAPEX 2025 retrospective", "url": "https://platformonomics.com/?p=34926"},
-        {"title": "Statista: capex of Meta, Alphabet, Amazon and Microsoft", "url": "https://www.statista.com/chart/35046/"}
+        {
+          "title": "Platformonomics: Follow the CAPEX 2025 retrospective",
+          "url": "https://platformonomics.com/?p=34926"
+        },
+        {
+          "title": "Statista: capex of Meta, Alphabet, Amazon and Microsoft",
+          "url": "https://www.statista.com/chart/35046/"
+        }
       ]
     },
     {
       "year": 2024,
       "kind": "actual",
-      "values": {"Amazon": 83.0, "Alphabet": 52.5, "Microsoft": 75.6, "Meta": 39.2},
+      "values": {
+        "Amazon": 83.0,
+        "Alphabet": 52.5,
+        "Microsoft": 75.6,
+        "Meta": 39.2
+      },
       "note": "Four-company total ≈ $251bn per Platformonomics. Microsoft is a calendar-year approximation incl. finance leases.",
       "sources": [
-        {"title": "Platformonomics: Follow the CAPEX 2025 retrospective", "url": "https://platformonomics.com/?p=34926"},
-        {"title": "Alphabet Q4 2024 results (SEC 8-K)", "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/googexhibit991q42024.htm"}
+        {
+          "title": "Platformonomics: Follow the CAPEX 2025 retrospective",
+          "url": "https://platformonomics.com/?p=34926"
+        },
+        {
+          "title": "Alphabet Q4 2024 results (SEC 8-K)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/googexhibit991q42024.htm"
+        }
       ]
     },
     {
       "year": 2025,
       "kind": "actual",
-      "values": {"Amazon": 131.0, "Alphabet": 91.4, "Microsoft": 118.0, "Meta": 72.2},
+      "values": {
+        "Amazon": 131.0,
+        "Alphabet": 91.4,
+        "Microsoft": 118.0,
+        "Meta": 72.2
+      },
       "note": "Four-company total ≈ $410–416bn (Goldman Sachs / Platformonomics). Meta includes finance-lease principal. Microsoft is an approximate calendar-year sum of quarterly capex incl. finance leases.",
       "sources": [
-        {"title": "CNBC: Amazon Q4 2025 earnings (capex ≈ $131bn in 2025)", "url": "https://www.cnbc.com/2026/02/05/amazon-amzn-q4-earnings-report-2025.html"},
-        {"title": "Alphabet Q4 2025 earnings call ($91.4bn full-year capex)", "url": "https://abc.xyz/investor/events/event-details/2026/2025-Q4-Earnings-Call-2026-Dr_C033hS6/default.aspx"},
-        {"title": "Meta: Fourth Quarter and Full Year 2025 Results ($72.22bn)", "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx"},
-        {"title": "Platformonomics: Follow the CAPEX 2025 retrospective (four-company $416bn)", "url": "https://platformonomics.com/?p=34926"}
+        {
+          "title": "CNBC: Amazon Q4 2025 earnings (capex ≈ $131bn in 2025)",
+          "url": "https://www.cnbc.com/2026/02/05/amazon-amzn-q4-earnings-report-2025.html"
+        },
+        {
+          "title": "Alphabet Q4 2025 earnings call ($91.4bn full-year capex)",
+          "url": "https://abc.xyz/investor/events/event-details/2026/2025-Q4-Earnings-Call-2026-Dr_C033hS6/default.aspx"
+        },
+        {
+          "title": "Meta: Fourth Quarter and Full Year 2025 Results ($72.22bn)",
+          "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx"
+        },
+        {
+          "title": "Platformonomics: Follow the CAPEX 2025 retrospective (four-company $416bn)",
+          "url": "https://platformonomics.com/?p=34926"
+        }
       ]
     },
     {
       "year": 2026,
       "kind": "guidance",
-      "values": {"Amazon": 220.0, "Alphabet": 200.0, "Microsoft": 170.0, "Meta": 140.0},
+      "values": {
+        "Amazon": 220.0,
+        "Alphabet": 200.0,
+        "Microsoft": 170.0,
+        "Meta": 140.0
+      },
       "note": "Guidance as of Q3 2026 earnings (late Oct 2026). Alphabet $195–205bn and Meta $135–145bn shown at midpoint. Microsoft trimmed to ~$170bn after reclassifying some data-centre leases. Q3 2026 alone was ≈ $200–207bn across the four.",
       "sources": [
-        {"title": "Value Add VC: Big Tech capex 2026 ≈ $730bn after Q3, Microsoft trims to $170bn", "url": "https://valueaddvc.com/blog/big-tech-ai-capex-in-2025-microsoft-google-meta-amazon-and-the-spending-race"},
-        {"title": "The Deep Feed: Q3 2026 hyperscaler capex ≈ $207bn", "url": "https://www.thedeepfeed.ai/posts/2026-10-29-hyperscaler-capex-hits-supply/"},
-        {"title": "Fortune: what is data-centre capex? ($630bn+ plans, Feb 2026)", "url": "https://fortune.com/2026/02/06/what-is-a-data-center-capex-spending-630-billion-dollars-amazon-microsoft-google-meta/"}
+        {
+          "title": "Value Add VC: Big Tech capex 2026 ≈ $730bn after Q3, Microsoft trims to $170bn",
+          "url": "https://valueaddvc.com/blog/big-tech-ai-capex-in-2025-microsoft-google-meta-amazon-and-the-spending-race"
+        },
+        {
+          "title": "The Deep Feed: Q3 2026 hyperscaler capex ≈ $207bn",
+          "url": "https://www.thedeepfeed.ai/posts/2026-10-29-hyperscaler-capex-hits-supply/"
+        },
+        {
+          "title": "Fortune: what is data-centre capex? ($630bn+ plans, Feb 2026)",
+          "url": "https://fortune.com/2026/02/06/what-is-a-data-center-capex-spending-630-billion-dollars-amazon-microsoft-google-meta/"
+        }
       ]
     }
   ],
@@ -56,8 +185,14 @@
       "kind": "actual",
       "note": "FY2027 outlook: ~$70bn net cash capex plus ~$20–25bn customer-prepaid.",
       "sources": [
-        {"title": "The Next Web: Oracle Q4 FY2026 capex", "url": "https://thenextweb.com/news/oracle-q4-fy2026-capex-55-billion-ai-data-center-openai"},
-        {"title": "The Register: Oracle's AI datacenter splurge gives investors capex jitters", "url": "https://theregister.com/paas-and-iaas/2026/06/11/oracles-ai-datacenter-splurge-gives-investors-the-capex-jitters/5254035"}
+        {
+          "title": "The Next Web: Oracle Q4 FY2026 capex",
+          "url": "https://thenextweb.com/news/oracle-q4-fy2026-capex-55-billion-ai-data-center-openai"
+        },
+        {
+          "title": "The Register: Oracle's AI datacenter splurge gives investors capex jitters",
+          "url": "https://theregister.com/paas-and-iaas/2026/06/11/oracles-ai-datacenter-splurge-gives-investors-the-capex-jitters/5254035"
+        }
       ]
     }
   ],
@@ -71,8 +206,14 @@
       "status": "planned",
       "note": "$100bn initial, up to $500bn by 2029. Overlaps with Oracle capex.",
       "sources": [
-        {"title": "OpenAI: Announcing The Stargate Project", "url": "https://openai.com/index/announcing-the-stargate-project/"},
-        {"title": "Wikipedia: Stargate LLC", "url": "https://en.wikipedia.org/wiki/Stargate_LLC"}
+        {
+          "title": "OpenAI: Announcing The Stargate Project",
+          "url": "https://openai.com/index/announcing-the-stargate-project/"
+        },
+        {
+          "title": "Wikipedia: Stargate LLC",
+          "url": "https://en.wikipedia.org/wiki/Stargate_LLC"
+        }
       ]
     }
   ]

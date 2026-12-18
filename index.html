@@ -31,7 +31,7 @@
         <button type="button" id="g-reset">Default</button>
       </div>
       <div id="g-toggles" class="toggles" role="group" aria-label="Projects shown on the chart"></div>
-      <p class="note">Each line starts at zero in the year its spending began and shows cumulative spend in today's dollars, each year adjusted for inflation separately. Data centre capex is Amazon, Alphabet, Microsoft and Meta from 2023, the first full year after ChatGPT's launch. The dashed part is 2026 company guidance and can run off the top of the chart. Projects marked * have no published year-by-year figures, so their totals are spread evenly across their years.</p>
+      <p class="note">Each line starts at zero in the year its spending began and shows cumulative spend in today's dollars, each year adjusted for inflation separately. Data centre capex is the combined capital spending of Amazon, Alphabet, Microsoft and Meta from 2020, giving six years of actuals to 2025 (some 2020–2022 figures are estimates). The dashed part is 2026 company guidance and can run off the top of the chart. Projects marked * have no published year-by-year figures, so their totals are spread evenly across their years.</p>
       <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
     </section>
 
@@ -58,7 +58,7 @@
       <ul class="method">
         <li><strong>Inflation:</strong> each figure is in dollars of a stated year and is converted with the US CPI-U annual average (BLS; pre-1913 Minneapolis Fed estimates). Where a reputable source already published a constant-dollar total (Apollo, WWII, Shuttle), we use it. That avoids deflating decades of spending from a single year. The latest years' CPI values are estimates until BLS publishes annual averages.</li>
         <li><strong>Multi-year projects</strong> without a published constant-dollar figure are deflated from a single representative year, which is approximate. The Interstate Highway System is the shakiest: published estimates run from about $500bn to $1tn in today's money.</li>
-        <li><strong>Capex is not purely data centres.</strong> See the note above. It also predates the AI boom: Big Tech spent heavily before 2023, and the chart counts all of their capex from 2023, not just the extra.</li>
+        <li><strong>Capex is not purely data centres.</strong> See the note above. The chart counts all of their capex from 2020, including spending from before the AI boom began in 2023.</li>
         <li><strong>Pledges are not spending.</strong> Stargate and NEOM are announced budgets, so they appear in the sources table but not on the chart. Individual campus announcements in the news list are often multi-year plans or filings, and they overlap with company capex, so we don't add them on top.</li>
         <li><strong>Non-US projects</strong> are converted to USD at the source's stated rate and then adjusted with US CPI.</li>
         <li>Spotted an error? <a href="https://github.com/bohemian-miser/Datacentre-spend/issues">Open an issue</a>. The raw data is in <a href="https://github.com/bohemian-miser/Datacentre-spend/tree/main/data">/data</a>.</li>

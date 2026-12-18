@@ -162,7 +162,7 @@
     });
     out.push({ id: 'dc', dc: true, category: 'Data centres', defaultOn: true, color: DC_COLOR,
       sourceShort: 'Company reports', sourceUrl: (dc.capex[dc.capex.length - 1].sources[0] || {}).url,
-      name: 'Big Tech AI capex (2023–)', short: 'Big Tech AI capex',
+      name: `Big Tech capex (${dc.capex[0].year}–)`, short: 'Big Tech capex',
       start: dc.capex[0].year, pts, est: false, guidanceFrom,
       note: 'Amazon, Alphabet, Microsoft and Meta. Final year is guidance.' });
 
@@ -328,15 +328,20 @@
     const titleBox = narrow ? { x0: 0, x1: W, y0: 0, y1: top - 4 } : { x0: left + pw - 420, x1: W, y0: top, y1: top + 70 };
     for (const l of cands) {
       let ok = null;
-      for (const off of [0, 1, -1, 2, -2, 3, -3]) {
+      for (const off of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
         const y = l.y0 + off * lh;
         if (y - fs < top - 2 || y + lh > top + ph + 2) continue;
         const B = box(l, y);
         if (clash(B, titleBox) || placed.some((p) => clash(B, p.b))) continue;
-        ok = { y, b: B }; break;
+        ok = { y, b: B, off }; break;
       }
       if (!ok) continue;
       placed.push(ok);
+      if (Math.abs(ok.off) >= 2) { // moved well away from its point: draw a thin leader line
+        const ex = X(l.end.x), ey = Y(l.end.y);
+        const ly = ok.off < 0 ? ok.y + lh + 2 : ok.y - fs + 2;
+        l.grp.append(el('path', { class: 'leader', d: `M${ex},${ey}L${l.x - (l.anchor === 'start' ? 3 : -3)},${ly}`, stroke: l.s.color }));
+      }
       const t = el('text', { class: 'end-label', x: l.x, y: ok.y, 'text-anchor': l.anchor, style: `fill:${l.s.color};font-size:${fs}px` });
       t.append(el('tspan', { x: l.x, dy: 0 }, l.l1));
       t.append(el('tspan', { x: l.x, dy: lh }, l.l2));
@@ -497,7 +502,7 @@
     const tbl = document.getElementById('capex-table');
     const head = h('tr', {}, h('th', {}, 'Year'), ...comps.map((k) => h('th', { class: 'num' }, k)), h('th', { class: 'num' }, 'Total'), h('th', {}, 'Notes & sources'));
     const body = dc.capex.map((c, i) => h('tr', {},
-      h('td', {}, `${c.year}${c.kind === 'guidance' ? ' (guidance)' : ''}`),
+      h('td', {}, `${c.year}${c.kind === 'guidance' ? ' (guidance)' : c.kind === 'estimate' ? ' (partly est.)' : ''}`),
       ...comps.map((k) => h('td', { class: 'num' }, fmt(c.values[k] || 0))),
       h('td', { class: 'num' }, fmt(totals[i])),
       h('td', {}, c.note || '', ...srcLinks(c.sources))));
