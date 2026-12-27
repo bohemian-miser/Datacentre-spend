@@ -29,6 +29,9 @@
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  const isProj = (kind) => kind === 'guidance' || kind === 'forecast';
+  const kindTag = (kind) => (kind === 'forecast' ? ' (forecast)' : kind === 'guidance' ? ' (guidance)' : kind === 'estimate' ? ' (partly est.)' : '');
+
   function makeCpi(cpi) {
     const pts = Object.entries(cpi.values).map(([y, v]) => [+y, v]).sort((a, b) => a[0] - b[0]);
     const at = (year) => {
@@ -54,26 +57,27 @@
     const capexTotal = (c) => d.dc.companies.reduce((s, k) => s + (c.values[k] || 0), 0);
     const byYear = Object.fromEntries(dc.capex.map((c) => [c.year, c]));
     const years = dc.capex.map((c) => c.year).sort();
-    const latest = years[years.length - 1];
-    const prev = years[years.length - 2];
+    const real = years.filter((y) => !isProj(byYear[y].kind));
+    const latest = real[real.length - 1];
+    const projYear = years.find((y) => isProj(byYear[y].kind));
     const firstY = years[0];
 
-    for (const y of [prev, latest]) {
+    for (const y of [latest, projYear].filter(Boolean)) {
       const c = byYear[y];
       const t = capexTotal(c);
       rows.push({
         id: 'capex-' + y, dc: true, category: 'Data centres',
-        name: `Big Tech capex, ${y} alone${c.kind === 'guidance' ? ' (guidance)' : ''}`,
+        name: `Big Tech capex, ${y} alone${kindTag(c.kind)}`,
         years: String(y), value: cpi.adjust(t, y),
         original: `${fmt(t)} nominal (${dc.companies.join(', ')})`,
-        status: c.kind === 'guidance' ? 'ongoing' : 'complete',
+        status: isProj(c.kind) ? 'planned' : 'complete',
         confidence: c.kind === 'actual' ? 'high' : 'medium',
         note: c.note, sources: c.sources,
       });
     }
     let cum = 0, cumNom = 0;
     const cumSources = [];
-    for (const c of dc.capex) {
+    for (const c of dc.capex.filter((c) => c.year <= latest)) {
       const t = capexTotal(c);
       cum += cpi.adjust(t, c.year); cumNom += t;
       for (const s of c.sources) if (!cumSources.find((x) => x.url === s.url)) cumSources.push(s);
@@ -83,8 +87,8 @@
       name: `Big Tech capex, ${firstY}–${latest} cumulative`,
       years: `${firstY}–${latest}`, value: cum,
       original: `${fmt(cumNom)} nominal, summed year by year`,
-      status: 'ongoing', confidence: 'medium',
-      note: `${latest} uses company guidance. Each year is inflation-adjusted separately.`,
+      status: 'complete', confidence: 'medium',
+      note: `Each year is inflation-adjusted separately. ${latest} is Q1–Q3 reported plus Q4 guidance.`,
       sources: cumSources,
     });
     for (const o of dc.other_builders || []) {
@@ -111,7 +115,7 @@
         status: p.status, confidence: p.confidence, note: '', sources: p.sources,
       });
     }
-    return { rows, latestTotal: capexTotal(byYear[latest]), latestYear: latest, latestKind: byYear[latest].kind };
+    return { rows, latestTotal: capexTotal(byYear[latest]), latestYear: latest, latestKind: byYear[latest].kind, latestYtd: byYear[latest].ytd };
   }
 
   // ---------- tooltip ----------
@@ -157,14 +161,14 @@
     dc.capex.forEach((c, i) => {
       const t = dc.companies.reduce((s, k) => s + (c.values[k] || 0), 0);
       cum += cpi.adjust(t, c.year);
-      if (c.kind === 'guidance' && guidanceFrom == null) guidanceFrom = i;
+      if (isProj(c.kind) && guidanceFrom == null) guidanceFrom = i;
       pts.push({ x: i + 1, y: cum, year: c.year });
     });
     out.push({ id: 'dc', dc: true, category: 'Data centres', defaultOn: true, color: DC_COLOR,
       sourceShort: 'Company reports', sourceUrl: (dc.capex[dc.capex.length - 1].sources[0] || {}).url,
       name: `Big Tech capex (${dc.capex[0].year}–)`, short: 'Big Tech capex',
       start: dc.capex[0].year, pts, est: false, guidanceFrom,
-      note: 'Amazon, Alphabet, Microsoft and Meta. Final year is guidance.' });
+      note: 'Amazon, Alphabet, Microsoft and Meta. Dashed final year is an analyst forecast.' });
 
     for (const p of mega.projects) {
       if (!p.trajectory) continue;
@@ -247,7 +251,7 @@
       yMax = Math.pow(10, Math.ceil(Math.log10(Math.max(...vis.flatMap((s) => s.v.map((p) => p.y))))));
       yTicks = [1, 10, 100, 1000, 10000].filter((t) => t <= yMax);
     } else {
-      const step = niceCeil(yNeed / 4);
+      const step = niceCeil(yNeed / (yNeed > 1500 ? 5 : 4));
       yMax = Math.ceil(yNeed / step - 1e-9) * step;
       yTicks = [];
       for (let t = 0; t <= yMax + 1e-9; t += step) yTicks.push(t);
@@ -300,7 +304,7 @@
         end = solid[solid.length - 1];
         if (proj.length > 1) {
           const a = proj[proj.length - 2], b = proj[proj.length - 1];
-          const txt = `${b.year || ''} guidance: ≈${fmtB(b.y)} cumulative`;
+          const txt = `${b.year || ''} forecast: ≈${fmtB(b.y)} cumulative`;
           let lx, ly;
           if (Y(b.y) < top) { // runs off the top: label where the dashed line leaves the chart
             const f = (yMax - a.y) / (b.y - a.y);
@@ -399,7 +403,7 @@
 
   // "$620B" / "$1.3T" style for chart labels.
   function fmtB(v) {
-    if (v >= 1000) return '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'T';
+    if (v >= 1000) return '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'T';
     if (v >= 10) return '$' + Math.round(v) + 'B';
     return '$' + v.toFixed(1).replace(/\.0$/, '') + 'B';
   }
@@ -489,7 +493,7 @@
     dc.capex.forEach((c, i) => {
       const cx = left + slot * i + (slot - bw) / 2;
       let acc = 0;
-      const guidance = c.kind === 'guidance';
+      const guidance = isProj(c.kind);
       comps.forEach((k, j) => {
         const v = c.values[k] || 0;
         const y0 = y(acc), y1 = y(acc + v);
@@ -500,25 +504,25 @@
         const shape = isTop
           ? el('path', { d: vBarPath(cx, y0 - gap, bw, hgt, 4), fill })
           : el('rect', { x: cx, y: y1, width: bw, height: hgt, fill });
-        const html = `<div class="tt-title">${esc(k)}, ${c.year}${guidance ? ' (guidance)' : ''}</div><div class="tt-big">${fmt(v)}</div><div class="tt-sub">nominal US$</div>`;
+        const html = `<div class="tt-title">${esc(k)}, ${c.year}${kindTag(c.kind)}</div><div class="tt-big">${fmt(v)}</div><div class="tt-sub">nominal US$</div>`;
         shape.addEventListener('mousemove', (e) => showTip(e, html));
         shape.addEventListener('mouseleave', hideTip);
         svg.append(shape);
         acc += v;
       });
       svg.append(el('text', { class: 'value', x: cx + bw / 2, y: y(acc) - 6, 'text-anchor': 'middle' }, fmt(totals[i])));
-      svg.append(el('text', { class: 'axis-label', x: cx + bw / 2, y: H - bottom + 18, 'text-anchor': 'middle' }, c.year + (guidance ? ' (guid.)' : '')));
+      svg.append(el('text', { class: 'axis-label', x: cx + bw / 2, y: H - bottom + 18, 'text-anchor': 'middle' }, c.year + (c.kind === 'forecast' ? ' (fcst)' : c.kind === 'guidance' ? ' (guid.)' : '')));
     });
     host.replaceChildren(svg);
 
     const legend = document.getElementById('capex-legend');
     legend.replaceChildren(...comps.map((k, j) => h('span', {}, h('i', { class: 'sw', style: `background:var(${colors[j]})` }), k)),
-      h('span', {}, h('i', { class: 'sw sw-planned' }), 'Guidance (not yet reported)'));
+      h('span', {}, h('i', { class: 'sw sw-planned' }), 'Forecast (future year)'));
 
     const tbl = document.getElementById('capex-table');
     const head = h('tr', {}, h('th', {}, 'Year'), ...comps.map((k) => h('th', { class: 'num' }, k)), h('th', { class: 'num' }, 'Total'), h('th', {}, 'Notes & sources'));
     const body = dc.capex.map((c, i) => h('tr', {},
-      h('td', {}, `${c.year}${c.kind === 'guidance' ? ' (guidance)' : c.kind === 'estimate' ? ' (partly est.)' : ''}`),
+      h('td', {}, `${c.year}${kindTag(c.kind)}`),
       ...comps.map((k) => h('td', { class: 'num' }, fmt(c.values[k] || 0))),
       h('td', { class: 'num' }, fmt(totals[i])),
       h('td', {}, c.note || '', ...srcLinks(c.sources))));
@@ -559,7 +563,7 @@
     if (apollo) parts.push(`about <strong>${(total / apollo.value).toFixed(1)}× the entire Apollo programme</strong>`);
     if (manhattan) parts.push(`<strong>${Math.round(total / manhattan.value)}× the Manhattan Project</strong>`);
     document.getElementById('lede').innerHTML =
-      `In ${built.latestYear}, Amazon, Alphabet, Microsoft and Meta ${built.latestKind === 'guidance' ? 'expect to spend' : 'spent'} <strong>${fmt(built.latestTotal)}</strong> on capital expenditure, most of it on AI data centres. That is ${parts.join(' and ')}, inflation-adjusted, in a single year.`;
+      `In ${built.latestYear}, Amazon, Alphabet, Microsoft and Meta ${built.latestKind === 'actual' ? 'spent' : 'are on track to spend'} <strong>${fmt(built.latestTotal)}</strong> on capital expenditure, most of it on AI data centres. That is ${parts.join(' and ')}, inflation-adjusted, in a single year.`;
     const est = cpi.estimated.length ? ` CPI for ${cpi.estimated.join(', ')} is estimated.` : '';
     document.getElementById('meta').textContent =
       `All figures in ${cpi.base} US dollars unless noted. Data last updated ${DATA.dc.last_updated}.${est}`;

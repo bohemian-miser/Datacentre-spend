@@ -52,7 +52,7 @@ for (const c of dc.capex) {
   const w = `datacentres/capex/${c.year}`;
   if (c.year <= prevYear) err(`${w}: capex years must be ascending`); prevYear = c.year;
   checkYear(c.year, w);
-  if (!['actual', 'guidance', 'estimate'].includes(c.kind)) err(`${w}: bad kind`);
+  if (!['actual', 'guidance', 'estimate', 'forecast'].includes(c.kind)) err(`${w}: bad kind`);
   for (const co of dc.companies) if (!isNum(c.values[co])) err(`${w}: missing value for ${co}`);
   checkSources(c.sources, w);
 }
