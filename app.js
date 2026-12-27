@@ -298,6 +298,20 @@
         grp.append(el('path', { class: 'line dc', d: smoothPath(xy(solid)), stroke: s.color }));
         if (proj.length > 1) grp.append(el('path', { class: 'line proj', d: smoothPath(xy(proj)), stroke: s.color }));
         end = solid[solid.length - 1];
+        if (proj.length > 1) {
+          const a = proj[proj.length - 2], b = proj[proj.length - 1];
+          const txt = `${b.year || ''} guidance: ≈${fmtB(b.y)} cumulative`;
+          let lx, ly;
+          if (Y(b.y) < top) { // runs off the top: label where the dashed line leaves the chart
+            const f = (yMax - a.y) / (b.y - a.y);
+            lx = X(a.x + f * (b.x - a.x)) + 8; ly = top + 14;
+          } else {
+            grp.append(el('circle', { class: 'dot', cx: X(b.x), cy: Y(b.y), r: 3.5, fill: s.color, opacity: 0.6 }));
+            lx = X(b.x) + 8; ly = Y(b.y) + 4;
+          }
+          grp.append(el('text', { class: 'proj-label', x: lx, y: ly, style: `fill:${s.color};font-size:${narrow ? 10.5 : 13}px;font-style:italic` }, txt));
+          s.projBox = { x0: lx, x1: lx + txt.length * (narrow ? 5.5 : 6.8), y0: ly - 14, y1: ly + 4 };
+        }
       } else {
         grp.append(el('path', { class: 'line', d: smoothPath(xy(s.v)), stroke: s.color }));
         end = s.v[s.v.length - 1];
@@ -325,6 +339,8 @@
     cands.sort((a, b) => (b.s.dc - a.s.dc) || (b.end.y - a.end.y));
     const box = (l, y) => ({ x0: l.anchor === 'start' ? l.x : l.x - l.w, x1: l.anchor === 'start' ? l.x + l.w : l.x, y0: y - fs, y1: y + lh + 2 });
     const clash = (A, B) => A.x0 < B.x1 && B.x0 < A.x1 && A.y0 < B.y1 && B.y0 < A.y1;
+    const dcProj = vis.find((s) => s.dc && s.projBox);
+    if (dcProj) placed.push({ b: dcProj.projBox });
     const titleBox = narrow ? { x0: 0, x1: W, y0: 0, y1: top - 4 } : { x0: left + pw - 420, x1: W, y0: top, y1: top + 70 };
     for (const l of cands) {
       let ok = null;
@@ -549,13 +565,28 @@
       `All figures in ${cpi.base} US dollars unless noted. Data last updated ${DATA.dc.last_updated}.${est}`;
   }
 
+  // ---------- theme ----------
+  function wireTheme() {
+    const btns = [...document.querySelectorAll('[data-theme-choice]')];
+    const current = () => document.documentElement.dataset.theme || 'auto';
+    const sync = () => btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current())));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const t = b.dataset.themeChoice;
+      if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+      try { t === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', t); } catch (e) {}
+      sync();
+      if (DATA) { renderGrowth(); renderCapex(); } // charts read some colours at render time
+    }));
+    sync();
+  }
+
   // ---------- boot ----------
   async function load() {
     const get = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
     const [cpiRaw, mega, dc, news] = await Promise.all(['data/cpi.json', 'data/megaprojects.json', 'data/datacentres.json', 'data/news.json'].map(get));
     DATA = { cpi: makeCpi(cpiRaw), mega, dc, news };
     DATA.built = buildRows(DATA);
-    renderHeader(); wireGrowth(); renderGrowth(); renderCapex(); renderNews(); renderSources();
+    wireTheme(); renderHeader(); wireGrowth(); renderGrowth(); renderCapex(); renderNews(); renderSources();
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderGrowth(); renderCapex(); }, 120); });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { renderGrowth(); renderCapex(); });
   }

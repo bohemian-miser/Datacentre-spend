@@ -6,10 +6,19 @@
   <title>Data Centre Spend vs Humanity's Mega Projects</title>
   <meta name="description" content="How much is being spent building AI data centres, compared with the biggest projects in human history, adjusted for inflation. Sourced and updated monthly.">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
 <body>
   <main class="viz-root">
     <header>
+      <div class="theme-switch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="auto">Auto</button>
+        <button type="button" data-theme-choice="light">Light</button>
+        <button type="button" data-theme-choice="dark">Dark</button>
+      </div>
       <h1>Data centre spend vs humanity's mega projects</h1>
       <p class="lede" id="lede">Loading…</p>
       <p class="meta" id="meta"></p>

@@ -12,8 +12,9 @@
   --series-3: #00b894;
   --series-4: #f2a600;
 }
+/* Dark theme: follows the OS unless the reader picks Light or Dark (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  .viz-root {
+  :root:not([data-theme="light"]) .viz-root {
     color-scheme: dark;
     --surface-1: #1c1b19;
     --surface-2: #262522;
@@ -27,8 +28,23 @@
     --series-3: #00a888;
     --series-4: #d28e05;
   }
-  body { background: #1c1b19; }
+  :root:not([data-theme="light"]) body { background: #1c1b19; }
 }
+:root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1: #1c1b19;
+    --surface-2: #262522;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #333333;
+    --dc: #e76624;
+    --other: #338ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+}
+:root[data-theme="dark"] body { background: #1c1b19; }
 
 * { box-sizing: border-box; }
 body {
@@ -162,3 +178,12 @@ footer { margin-top: 3rem; color: var(--text-secondary); font-size: .85rem; }
 .g-sources a { text-decoration: none; }
 .g-sources a:hover { text-decoration: underline; }
 .growth .leader { fill: none; stroke-width: 1; opacity: .6; }
+
+/* Theme switch */
+header { position: relative; }
+.theme-switch { position: absolute; top: 0; right: 0; display: inline-flex; border: 1px solid var(--grid); border-radius: 999px; overflow: hidden; font-size: .8rem; }
+.theme-switch button { font: inherit; border: 0; background: transparent; color: var(--text-secondary); padding: .2rem .7rem; cursor: pointer; }
+.theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+header h1 { padding-right: 12rem; }
+@media (max-width: 640px) { .theme-switch { position: static; margin-bottom: .75rem; } header h1 { padding-right: 0; } }
+.growth .proj-label { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
