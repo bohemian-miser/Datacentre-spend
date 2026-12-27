@@ -9,7 +9,8 @@ Look for anything published since `last_updated` in `data/datacentres.json`:
 1. **Big Tech capex.** Check the latest quarterly results and full-year guidance for Amazon, Alphabet, Microsoft and Meta, plus Oracle.
    - Prefer primary sources: investor-relations press releases, earnings call transcripts and SEC filings. Use reputable press (Reuters, CNBC, Bloomberg, FT, The Register) when primary pages can't be reached. Use aggregator or tracker sites only as a last resort, and lower the `confidence`/`kind` accordingly.
    - Use calendar years. Microsoft's fiscal year ends in June and Oracle's in May, so note any approximation in `note`.
-   - Once a year's full-year actuals are reported (late Jan to early Feb), switch that year's `kind` from `guidance` to `actual` and add the next year as `guidance` once companies give an outlook.
+   - The current year is `kind: "estimate"` and drawn solid: Q1–Q3 reported (recorded in `ytd`) plus Q4 implied by full-year guidance. Once full-year actuals are reported (late Jan to early Feb), replace its values with the reported totals, set `kind` to `actual` and remove `ytd`.
+   - The next year is the dashed projection. Use `kind: "forecast"` (analyst consensus) until companies give their own outlook, then switch to `guidance` with company figures. Keep exactly one projected year after the current one.
    - For a guidance range, store the midpoint and state the range in `note`.
 2. **Major projects and pledges.** Check Stargate and any new multi-$10bn programmes (sovereign AI, other hyperscalers, xAI, Anthropic, neoclouds). Add a project to `projects` only if it is large enough to matter on the chart (roughly ≥ $50bn), and mark pledges `"status": "planned"`.
 3. **News.** Add the most significant 3–10 data centre investment stories of the month to `data/news.json`, newest first. Give each a date, a one-line neutral headline, `amount_bn` (or `null`) and a URL. Trim the list to about the 20 most recent items.

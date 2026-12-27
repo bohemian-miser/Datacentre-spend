@@ -1,6 +1,6 @@
 {
-  "_about": "Data-centre spend. 'capex' holds calendar-year capital expenditure (US$ bn, nominal, i.e. dollar_year = year) for the largest AI/cloud builders. Big-tech capex is the best public proxy for data-centre spend, but it is not identical: it also includes offices, network, and (for Amazon) logistics. Most of it is now servers, chips and data-centre buildings. 'kind': 'actual' = reported; 'guidance' = company outlook; 'estimate' = our sum/approximation. 'projects' are individual announced initiatives, shown separately because they overlap with company capex.",
-  "last_updated": "2026-12-18",
+  "_about": "Data-centre spend. 'capex' holds calendar-year capital expenditure (US$ bn, nominal, i.e. dollar_year = year) for the largest AI/cloud builders. Big-tech capex is the best public proxy for data-centre spend, but it is not identical: it also includes offices, network, and (for Amazon) logistics. Most of it is now servers, chips and data-centre buildings. 'kind': 'actual' = reported full year; 'estimate' = mostly reported, partly approximated (e.g. Q1–Q3 reported plus Q4 guidance); 'guidance' = company outlook; 'forecast' = analyst consensus for a future year. Only guidance/forecast years are drawn as a dashed projection. 'projects' are individual announced initiatives, shown separately because they overlap with company capex.",
+  "last_updated": "2026-12-27",
   "companies": [
     "Amazon",
     "Alphabet",
@@ -152,26 +152,64 @@
     },
     {
       "year": 2026,
-      "kind": "guidance",
+      "kind": "estimate",
       "values": {
         "Amazon": 220.0,
         "Alphabet": 200.0,
         "Microsoft": 170.0,
         "Meta": 140.0
       },
-      "note": "Guidance as of Q3 2026 earnings (late Oct 2026). Alphabet $195–205bn and Meta $135–145bn shown at midpoint. Microsoft trimmed to ~$170bn after reclassifying some data-centre leases. Q3 2026 alone was ≈ $200–207bn across the four.",
+      "note": "Q1–Q3 reported (≈$497bn combined, Jan–Sep), plus Q4 implied by each company's full-year guidance as of Q3 results: Amazon ≈$220bn, Alphabet $195–205bn and Meta $135–145bn (midpoints shown), Microsoft ≈$170bn. Full-year actuals arrive with Q4 results in late Jan to early Feb 2027. Alphabet's Jan–Sep figure is from its 10-Q; the others are from trackers citing filings.",
       "sources": [
         {
-          "title": "Value Add VC: Big Tech capex 2026 ≈ $730bn after Q3, Microsoft trims to $170bn",
+          "title": "Alphabet Q3 2026 10-Q (9-month capex $132.0bn)",
+          "url": "https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000084/goog-20260930.htm"
+        },
+        {
+          "title": "Big Tech capex hits $496.7bn in first nine months of 2026",
+          "url": "https://book.st-hakky.com/en/news/big-tech-2026-capex-nearly-doubles-ai-gold-rush"
+        },
+        {
+          "title": "Big tech AI capex hit $202bn in Q3 2026",
+          "url": "https://tryinvesti.com/blog/big-tech-capex-2026"
+        },
+        {
+          "title": "Value Add VC: Big Tech capex 2026 ≈ $730bn after Q3",
           "url": "https://valueaddvc.com/blog/big-tech-ai-capex-in-2025-microsoft-google-meta-amazon-and-the-spending-race"
+        }
+      ],
+      "ytd": {
+        "through": "2026-09-30",
+        "values": {
+          "Amazon": 175.7,
+          "Alphabet": 132.0,
+          "Microsoft": 106.1,
+          "Meta": 83.1
+        }
+      }
+    },
+    {
+      "year": 2027,
+      "kind": "forecast",
+      "values": {
+        "Amazon": 256.5,
+        "Alphabet": 284.8,
+        "Microsoft": 207.6,
+        "Meta": 185.6
+      },
+      "note": "Analyst consensus as of late 2026, about $935bn combined. Company-level figures are approximate and come from one compilation. The range is wide: Goldman Sachs puts consensus at about $920bn and expects more; Morningstar and Goldman's own analysts are around $1.2tn (including other spenders); Morgan Stanley is higher. Alphabet says 2027 capex will rise 'significantly'; Amazon says 'meaningfully more'.",
+      "sources": [
+        {
+          "title": "Yahoo Finance: Goldman says consensus 2027 hyperscaler capex estimates are too conservative",
+          "url": "https://finance.yahoo.com/sectors/technology/articles/goldman-says-consensus-2027-hyperscaler-140152065.html"
         },
         {
-          "title": "The Deep Feed: Q3 2026 hyperscaler capex ≈ $207bn",
-          "url": "https://www.thedeepfeed.ai/posts/2026-10-29-hyperscaler-capex-hits-supply/"
+          "title": "Morningstar: AI investment nearly doubled this year; investors bracing for a 2027 slowdown",
+          "url": "https://www.morningstar.com/markets/ai-investment-nearly-doubled-this-year-investors-are-bracing-slowdown-2027"
         },
         {
-          "title": "Fortune: what is data-centre capex? ($630bn+ plans, Feb 2026)",
-          "url": "https://fortune.com/2026/02/06/what-is-a-data-center-capex-spending-630-billion-dollars-amazon-microsoft-google-meta/"
+          "title": "Luminix: AI capex 2027 – hyperscaler guidance and forecasts",
+          "url": "https://www.useluminix.com/reports/industry-analysis/ai-capex-2027-what-is-committed/source/0"
         }
       ]
     }
